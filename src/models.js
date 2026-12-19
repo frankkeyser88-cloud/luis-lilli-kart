@@ -326,7 +326,7 @@ const sphere = (r = 1, w = 24, h = 16, ...rest) => new THREE.SphereGeometry(r, w
 const STYLE = {
   blaze:  { hair: 0x6b3b1c, eye: 0x2f6fe0, mustache: 'small', gloves: true },
   zippy:  { hair: 0x5a3316, eye: 0x2e9d4a, freckles: true, gloves: true, tuft: true },
-  bella:  { hair: 0xffd54f, eye: 0x2e86de, longHair: true, lashes: true, gloves: true, lips: true },
+  bella:  { hair: 0xffd54f, eye: 0x2e86de, longHair: true, lashes: true, gloves: true, lips: true, unicorn: true },
   toadly: { eye: 0x1b1b24, gloves: true, vest: true },
   rex:    { eye: 0xff8f00, snout: 'dino', gloves: false, tail: true, brows: 'dino' },
   grumbo: { hair: 0x2c1d12, eye: 0x6a1b9a, mustache: 'big', brows: 'grumpy', wide: 1.18, bigNose: true, gloves: true },
@@ -770,6 +770,25 @@ function buildHead(ch, st) {
       const size = th === 0 ? 0.15 : th > 1.2 ? 0.1 : 0.13;
       b.add(sphere(1, 16, 10), spot, MQ(V3(x, y + cy, z), faceDir(n), [size, size, 0.03]));
     }
+  } else if (hat === 'unicorn') {
+    // Lilli's unicorn: pearly horn, pastel brow band and a flowing rainbow mane.
+    const hornBase = V3(0, R * 0.94, 0.035);
+    b.add(new THREE.CylinderGeometry(0.052, 0.085, 0.075, 18), glossMat(0xffc7e8, 'unicornBand'), M([0, R * 0.91, 0.015]));
+    b.add(new THREE.ConeGeometry(0.072, 0.34, 18), glossMat(0xfff4d8, 'unicornHorn'), M([0, R * 1.34, 0.035], [0.12, 0, 0]));
+    b.add(new THREE.ConeGeometry(0.024, 0.11, 12), MAT.gold, M([0, R * 1.34 + 0.12, 0.035], [0.12, 0, 0]));
+    const rainbow = [0xff5d9e, 0xffa64d, 0xffe66d, 0x76df9b, 0x69c8ff, 0xb58aff];
+    for (let i = 0; i < rainbow.length; i++) {
+      const x = (i - 2.5) * 0.075;
+      const z = -0.12 - Math.abs(i - 2.5) * 0.012;
+      const curl = new THREE.CatmullRomCurve3([
+        V3(x * 0.45, R * 0.94, z + 0.08),
+        V3(x, R * 1.22, z),
+        V3(x * 1.15, R * 0.72, z - 0.08),
+        V3(x * 0.9, R * 0.38, z - 0.12),
+      ]);
+      b.add(new THREE.TubeGeometry(curl, 12, 0.026, 7, false), glossMat(rainbow[i], 'rainbowMane'));
+    }
+    b.add(sphere(0.045, 12, 8), glossMat(0xff8fc5, 'unicornGem'), M([0, R * 0.99, 0.12]));
   } else if (hat === 'horns') {
     for (const sx of [-1, 1]) {
       const hd = V3(sx * 0.6, 0.75, -0.1).normalize();
@@ -1543,6 +1562,16 @@ function drawPortrait(g, ch, st) {
     shape('#e91e63', () => g.arc(cx, cy - 36, 3.5, 0, TAU), 1.5);
     shape('#29b6f6', () => g.arc(cx - 13, cy - 35, 2.5, 0, TAU), 1.5);
     shape('#29b6f6', () => g.arc(cx + 13, cy - 35, 2.5, 0, TAU), 1.5);
+  } else if (hat === 'unicorn') {
+    // Pearly single horn with a pastel base and six-colour mane.
+    shape('#fff3d6', () => { g.moveTo(cx - 7, cy - 27); g.lineTo(cx, cy - 61); g.lineTo(cx + 7, cy - 27); g.closePath(); });
+    shape('#ff9acb', () => { g.moveTo(cx - 11, cy - 27); g.quadraticCurveTo(cx, cy - 34, cx + 11, cy - 27); g.lineTo(cx + 10, cy - 22); g.lineTo(cx - 10, cy - 22); g.closePath(); });
+    const mane = ['#ff5d9e', '#ffa64d', '#ffe66d', '#76df9b', '#69c8ff', '#b58aff'];
+    mane.forEach((colour, i) => {
+      g.strokeStyle = colour; g.lineWidth = 4.5; g.lineCap = 'round';
+      g.beginPath(); g.moveTo(cx - 19 + i * 7, cy - 25); g.quadraticCurveTo(cx - 26 + i * 8, cy - 47, cx - 12 + i * 5, cy - 49); g.stroke();
+    });
+    shape('#ff8fc5', () => ell(cx, cy - 28, 4, 4), 1.5);
   } else if (hat === 'mushroom') {
     shape('#ffffff', () => { g.moveTo(cx - 52, cy - 16); g.bezierCurveTo(cx - 54, cy - 74, cx + 54, cy - 74, cx + 52, cy - 16); g.quadraticCurveTo(cx, cy - 8, cx - 52, cy - 16); g.closePath(); });
     for (const [x, y, r] of [[0, -44, 11], [-32, -31, 9], [32, -31, 9], [-16, -54, 5], [17, -54, 5]]) { g.beginPath(); g.arc(cx + x, cy + y, r, 0, TAU); g.fillStyle = col; g.fill(); }
