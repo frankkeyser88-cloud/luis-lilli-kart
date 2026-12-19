@@ -672,6 +672,31 @@ function buildHead(ch, st) {
   addEye(b, dirYP(eyeYaw, eyePitch), R, st, { side: 1, roll: 0.06, scale: eyeScale });
   addEye(b, dirYP(-eyeYaw, eyePitch), R, st, { side: -1, roll: -0.06, scale: eyeScale });
 
+  // Soft sculpted eyelid rims and eye-socket shading, placed around each eye.
+  if (st.photoFace) {
+    const lidMat = stdMat(hexShift(ch.skin, 0.96, 0.92), 0.72, 0, null, 'eyelidSkin');
+    for (const sx of [-1, 1]) {
+      const centre = dirYP(sx * eyeYaw, eyePitch).multiplyScalar(R * 0.94);
+      const upper = new THREE.CatmullRomCurve3([
+        centre.clone().add(V3(-0.066, 0.004, 0.012)),
+        centre.clone().add(V3(-0.035, 0.045, 0.024)),
+        centre.clone().add(V3(0.012, 0.052, 0.026)),
+        centre.clone().add(V3(0.062, 0.012, 0.014)),
+      ]);
+      const lower = new THREE.CatmullRomCurve3([
+        centre.clone().add(V3(-0.062, -0.012, 0.012)),
+        centre.clone().add(V3(-0.02, -0.045, 0.02)),
+        centre.clone().add(V3(0.026, -0.044, 0.02)),
+        centre.clone().add(V3(0.062, -0.008, 0.012)),
+      ]);
+      b.add(new THREE.TubeGeometry(upper, 16, 0.009, 6, false), lidMat);
+      b.add(new THREE.TubeGeometry(lower, 16, 0.007, 6, false), lidMat);
+    }
+    // A restrained nose bridge and soft nostril definition add facial depth.
+    b.add(sphere(1, 20, 14), skin,
+      M([0, -0.005, 0.255], [0.12, 0, 0], [0.028, 0.067, 0.027]));
+  }
+
   // Subtle upper eyelids and individual brows make the two child faces read
   // less like toy mascots and give the eyes a more natural socket.
   if (st.photoFace) {
