@@ -33,8 +33,8 @@ Technische Basis: [bridge-mind/turbo-kart-rally](https://github.com/bridge-mind/
 
 Die aktuelle Entwicklungsfassung startet ein Rennen mit Luis und Lilli als menschlichen Fahrern und sechs KI-Gegnern. Im Querformat wird die Ansicht links/rechts geteilt. Beide Spieler haben eigene Kameras und Touch-Tasten.
 
-**Touch:** Links/Rechts zum Lenken, GAS zum Beschleunigen, ■ zum Bremsen, ↗ zum Driften und ★ für Gegenstände.
+**Touch:** Links/Rechts zum Lenken, GAS zum Beschleunigen, ■ zum Bremsen, ↗ zum Driften, ★ für Gegenstände und Ⅱ oben mittig zum Pausieren. Die Tasten unterstützen Mehrfinger-Bedienung.
 
 **Tastatur zum Testen:** Luis: Pfeiltasten oder WASD, Leertaste zum Driften, E für Gegenstand. Lilli: I/J/K/L zum Fahren, U zum Driften, O für Gegenstand.
 
-Hinweis: Die Touch-Steuerung und Split-Screen-Ansicht sind die erste technische Umsetzung und müssen noch auf echten Android-Geräten getestet und weiter abgestimmt werden.
+Hinweis: Die Touch-Steuerung, Split-Screen-Ansicht und Pausenfunktion sind implementiert, aber noch nicht auf echten Android-Geräten getestet. Bediengefühl, Leistung und Darstellung müssen dort noch geprüft und abgestimmt werden.
