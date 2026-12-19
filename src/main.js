@@ -402,6 +402,7 @@ bus.on('race:end', (d) => {
 // ---------------------------------------------------------------------------------------------
 // Keyboard (global)
 // ---------------------------------------------------------------------------------------------
+window.addEventListener('game:touch-pause', () => { if (RACE_STATES.has(state)) pause(); });
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM' && !e.repeat) {
     const muted = audio.toggleMute();
