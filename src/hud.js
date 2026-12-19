@@ -221,7 +221,7 @@ export class HUD {
     this.speedCtx = this.speedCanvas.getContext('2d');
     this.speedText = el('div', 'speed-val', this.speedo, '0');
     el('div', 'speed-unit', this.speedo, 'km/h');
-    this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFTENEN');
+    this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFTEN');
     this.placeEl = el('div', 'hud-place', this.br, '<span class="num">1</span><span class="suf">st</span>');
     this.placeNum = this.placeEl.querySelector('.num');
     this.placeSuf = this.placeEl.querySelector('.suf');
@@ -516,7 +516,7 @@ export class HUD {
     if (L.dl !== dl) {
       L.dl = dl;
       this.driftPill.className = 'drift-pill' + (dl >= 0 ? ' show lvl' + dl : '');
-      this.driftPill.textContent = dl >= 3 ? 'ULTRA' : dl === 2 ? 'SUPER' : dl === 1 ? 'MINI' : 'DRIFTENEN';
+      this.driftPill.textContent = dl >= 3 ? 'ULTRA' : dl === 2 ? 'SUPER' : dl === 1 ? 'MINI' : 'DRIFTEN';
     }
 
     // standings
@@ -549,7 +549,7 @@ export class HUD {
         <div class="res-place" style="color:${pc}">${r.place}<small>${ordinal(r.place)}</small></div>
         <div class="res-portrait" style="--kc:${col}">${img ? `<img src="${img}" alt="">` : `<span>${(r.name || '?')[0]}</span>`}</div>
         <div class="res-name">${r.name}${r.isPlayer ? ' <em>YOU</em>' : ''}</div>
-        <div class="res-best">${r.bestLap ? 'BEST ' + formatTime(r.bestLap) : ''}</div>
+        <div class="res-best">${r.bestLap ? 'BESTE ' + formatTime(r.bestLap) : ''}</div>
         <div class="res-time">${r.estimated ? '~' : ''}${formatTime(r.time)}</div>
       </div>`;
     }).join('');
