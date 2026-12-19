@@ -840,6 +840,7 @@ function buildHead(ch, st) {
         b.add(new THREE.TubeGeometry(curve, 10, 0.022, 7, false), hm);
       }
       // Fine swept strands catch highlights and keep the silhouette irregular.
+      const hairLight = stdMat(hexShift(st.hair, 1.12, 0.72), 0.62, 0, null, 'hairHighlight');
       for (let i = -3; i <= 3; i++) {
         const x = i * 0.055;
         const strand = new THREE.CatmullRomCurve3([
@@ -847,7 +848,17 @@ function buildHead(ch, st) {
           V3(x, 0.38, 0.04),
           V3(x * 1.2, 0.31, 0.14),
         ]);
-        b.add(new THREE.TubeGeometry(strand, 10, 0.008, 5, false), stdMat(hexShift(st.hair, 1.12, 0.72), 0.62, 0, null, 'hairHighlight'));
+        b.add(new THREE.TubeGeometry(strand, 10, 0.008, 5, false), hairLight);
+      }
+      // Short separated fringe tips echo Luis' fine, slightly uneven haircut.
+      for (let i = -4; i <= 4; i++) {
+        const x = i * 0.043;
+        const tip = new THREE.CatmullRomCurve3([
+          V3(x * 0.82, 0.305, 0.105),
+          V3(x, 0.285 + (i % 2) * 0.006, 0.18),
+          V3(x * 1.08, 0.235 + Math.abs(i) * 0.002, 0.205),
+        ]);
+        b.add(new THREE.TubeGeometry(tip, 9, 0.0065, 5, false), hairLight);
       }
     }
     if (st.longHair) {
@@ -881,6 +892,33 @@ function buildHead(ch, st) {
         b.add(new THREE.TubeGeometry(fringe, 12, 0.021, 7, false), hm);
       }
       b.add(sphere(1, 24, 16), hm, M([0, -0.2, -0.18], [0.25, 0, 0], [0.28, 0.34, 0.16]));
+      // Layered wisps follow Lillie's centre-parted fringe and frame both cheeks.
+      const hairLight = stdMat(hexShift(st.hair, 1.13, 0.72), 0.58, 0, null, 'hairHighlight');
+      const hairShade = stdMat(hexShift(st.hair, 0.91, 0.9), 0.68, 0, null, 'hairLowlight');
+      for (const sx of [-1, 1]) {
+        for (let k = 0; k < 4; k++) {
+          const spread = 0.018 * k;
+          const strand = new THREE.CatmullRomCurve3([
+            V3(sx * (0.025 + spread), 0.355 - k * 0.006, 0.045),
+            V3(sx * (0.075 + spread), 0.325 - k * 0.009, 0.13),
+            V3(sx * (0.14 + spread), 0.275 - k * 0.012, 0.195),
+            V3(sx * (0.19 + spread), 0.205 - k * 0.018, 0.205),
+          ]);
+          b.add(new THREE.TubeGeometry(strand, 12, 0.006 + k * 0.001, 5, false), k % 2 ? hairLight : hairShade);
+        }
+      }
+      // A few long, fine strands break up the side locks naturally.
+      for (const sx of [-1, 1]) {
+        for (let k = 0; k < 3; k++) {
+          const strand = new THREE.CatmullRomCurve3([
+            V3(sx * (0.27 + k * 0.018), 0.12, 0.135),
+            V3(sx * (0.34 + k * 0.015), -0.08, 0.105),
+            V3(sx * (0.32 + k * 0.012), -0.29, -0.005),
+            V3(sx * (0.25 + k * 0.015), -0.46, -0.115),
+          ]);
+          b.add(new THREE.TubeGeometry(strand, 18, 0.007, 5, false), hairLight);
+        }
+      }
     }
     if (st.pigtails) {
       for (const sx of [-1, 1]) {
