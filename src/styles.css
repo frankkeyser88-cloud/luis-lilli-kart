@@ -496,6 +496,8 @@ button { font: inherit; color: inherit; }
 /* Luis & Lilli local split-screen mode */
 .local-controls { position:absolute; inset:0; z-index:30; display:none; pointer-events:none; user-select:none; -webkit-user-select:none; touch-action:none; }
 .local-controls.visible { display:block; }
+.touch-pause { position:absolute; top:10px; left:50%; transform:translateX(-50%); width:42px; height:32px; border:1px solid rgba(255,255,255,.75); border-radius:10px; color:#fff; background:rgba(15,22,45,.78); font:900 16px system-ui; pointer-events:auto; touch-action:manipulation; }
+.touch-pause:active { filter:brightness(1.4); }
 .touch-player { position:absolute; top:0; bottom:0; width:50%; pointer-events:none; }
 .touch-player-1 { left:0; }
 .touch-player-2 { right:0; }
