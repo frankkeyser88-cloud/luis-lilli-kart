@@ -458,6 +458,17 @@ function buildChassis(ch) {
     const path = new THREE.CatmullRomCurve3([V3(x, 0.842, 0.2), V3(x, 0.84, 0.45), V3(x, 0.8, 0.66), V3(x, 0.74, 0.86), V3(x, 0.675, 1.02), V3(x, 0.57, 1.18)]);
     b.add(new THREE.TubeGeometry(path, 24, 0.035, 6, false), 'accent', M([0, 0, 0], [0, 0, 0], [1.6, 0.35, 1]));
   }
+  // Luis' red kart carries a small football badge on the nose.
+  if (ch.id === 'blaze') {
+    const ball = V3(0, 0.76, 0.82);
+    b.add(sphere(0.135, 24, 16), glossMat(0xffffff, 'football'), M([ball.x, ball.y, ball.z]));
+    const patchMat = stdMat(0x171923, 0.62, 0);
+    for (const [x, y, z] of [[0, 0.89, 0.82], [0.105, 0.79, 0.87], [-0.105, 0.79, 0.87], [0.065, 0.7, 0.73], [-0.065, 0.7, 0.73]]) {
+      const n = V3(x, y - ball.y, z - ball.z).normalize();
+      const p = V3(x, y, z).addScaledVector(n, 0.006);
+      b.add(sphere(0.034, 10, 8), patchMat, MQ(p, faceDir(n), [1, 1, 0.32]));
+    }
+  }
   // Front bumper (accent), with rubber end caps
   b.add(new THREE.CapsuleGeometry(0.075, 0.9, 6, 14), 'accent', M([0, 0.3, 1.26], [0, 0, PI / 2]));
   for (const x of [-0.46, 0.46]) b.add(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), MAT.chassis, M([x * 0.7, 0.3, 1.17], [PI / 2, 0, 0]));
