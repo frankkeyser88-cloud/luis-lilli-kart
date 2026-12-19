@@ -370,7 +370,7 @@ bus.on('race:go', () => {
   }
 });
 bus.on('race:finish', (d) => {
-  if (!world || !d || !d.kart || !d.kart.isPlayer) return;
+  if (!world || !d || !d.kart || d.kart !== world.player) return;
   setState('finished');
   // hand the player's kart to an AI so it keeps cruising during the finish camera
   const AIClass = mods.ai && mods.ai.AIDriver;
