@@ -24,9 +24,13 @@ export class LocalControls {
           <button data-p="${p}" data-a="brake" aria-label="Bremsen">■</button>
           <button data-p="${p}" data-a="throttle" aria-label="Gas">GAS</button>
         </div>
-      </section>`).join('');
+      </section>`).join('') + '<button class="touch-pause" type="button" aria-label="Pause">Ⅱ</button>';
     root.appendChild(this.el);
-    this.el.querySelectorAll('button').forEach(btn => {
+    this.el.querySelector('.touch-pause').addEventListener('click', (e) => {
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent('game:touch-pause'));
+    });
+    this.el.querySelectorAll('.touch-player button').forEach(btn => {
       const p=Number(btn.dataset.p), a=btn.dataset.a;
       const on=e=>{e.preventDefault(); if(a==='item') this.edges[p]=true; else this.state[p][a]=true; btn.classList.add('held');};
       const off=e=>{e.preventDefault(); if(a!=='item') this.state[p][a]=false; btn.classList.remove('held');};
