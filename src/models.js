@@ -672,6 +672,27 @@ function buildHead(ch, st) {
   addEye(b, dirYP(eyeYaw, eyePitch), R, st, { side: 1, roll: 0.06, scale: eyeScale });
   addEye(b, dirYP(-eyeYaw, eyePitch), R, st, { side: -1, roll: -0.06, scale: eyeScale });
 
+  // Subtle upper eyelids and individual brows make the two child faces read
+  // less like toy mascots and give the eyes a more natural socket.
+  if (st.photoFace) {
+    const browMat = stdMat(st.hair || 0x8a6a45, 0.82, 0, null, 'naturalBrow');
+    for (const sx of [-1, 1]) {
+      const eyeDir = dirYP(sx * eyeYaw, eyePitch);
+      const lidPoints = [
+        eyeDir.clone().add(V3(-sx * 0.075, 0.075, 0.025)).multiplyScalar(R * 0.94),
+        eyeDir.clone().add(V3(0, 0.105, 0.03)).multiplyScalar(R * 0.94),
+        eyeDir.clone().add(V3(sx * 0.07, 0.07, 0.025)).multiplyScalar(R * 0.94),
+      ];
+      b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(lidPoints), 12, 0.012, 6, false), skin);
+      const browPoints = [
+        V3(sx * 0.19, 0.18, 0.225),
+        V3(sx * 0.29, 0.205, 0.235),
+        V3(sx * 0.39, 0.18, 0.205),
+      ];
+      b.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(browPoints), 12, st.photoFace === 'lillie' ? 0.012 : 0.016, 6, false), browMat);
+    }
+  }
+
   // brows
   if (st.brows === 'grumpy' || st.brows === 'dino') {
     const bm = st.brows === 'dino' ? stdMat(hexShift(ch.skin, 0.6), 0.6) : stdMat(st.hair || 0x222222, 0.7);
