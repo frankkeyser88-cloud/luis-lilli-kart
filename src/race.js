@@ -183,7 +183,8 @@ export class RaceManager {
       if (this.playerFinished && this.endTimer < 0) this.endTimer = 3.8;
       this._setWrongWay(false);
     }
-    if (this._finishCount >= this.karts.length && this.endTimer < 0 && !this.ended && this.player) this.endTimer = 1;
+    const allLocalPlayersFinished = this.players.length === 0 || this.players.every((p) => p.finished);
+    if (this._finishCount >= this.karts.length && allLocalPlayersFinished && this.endTimer < 0 && !this.ended && this.player) this.endTimer = 1;
   }
 
   _updateProgress() {
