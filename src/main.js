@@ -58,7 +58,10 @@ composer.addPass(new OutputPass());
 
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
-  camera.aspect = (w / 2) / h; camera.updateProjectionMatrix();
+  // The title/attract scene uses the full screen; only a race uses two half-width cameras.
+  const split = !!(world && world.mode === 'race' && world.player2);
+  const aspect = (split ? w / 2 : w) / h;
+  camera.aspect = aspect; camera.updateProjectionMatrix();
   camera2.aspect = (w / 2) / h; camera2.updateProjectionMatrix();
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
@@ -289,6 +292,7 @@ function goToTitle() {
   menu.showLoading('LOADING');
   setTimeout(() => {
     buildAttract();
+    onResize();
     menu.showTitle();
     setState('title');
     audio.playMusic('menu');
@@ -306,6 +310,7 @@ function startRace(settings) {
     disposeWorld();
     try {
       world = buildWorld({ mode: 'race', ...lastSettings });
+      onResize();
     } catch (e) {
       report('buildWorld', e);
       menu.showLoading('RACE FAILED TO LOAD — SEE CONSOLE');
