@@ -577,6 +577,22 @@ function buildTorso(ch, st) {
     b.add(sphere(0.25, 24, 16, 0, TAU, PI * 0.45, PI * 0.55), pants, M([0, 0.3, 0], [0, 0, 0], [1.08 * wide, 1.14, 0.95]));
   }
   if (st.vest) b.add(sphere(0.275, 24, 16, PI * 0.15, PI * 0.7, 0.3, PI * 0.45), MAT.white, M([0, 0.3, 0], [0, 0, 0], [1.08, 1.13, 0.95]));
+  // Character-specific racing suit details for Luis and Lillie.
+  if (ch.id === 'blaze') {
+    // White football-style chest panel and small ball badge.
+    b.add(sphere(0.105, 20, 14), MAT.white, M([0, 0.39, 0.235], [0, 0, 0], [0.72, 0.9, 0.12]));
+    b.add(sphere(0.045, 16, 12), stdMat(0x20232b, 0.55), M([0, 0.39, 0.253], [0, 0, 0], [1, 1, 0.25]));
+    for (const sx of [-1, 1]) {
+      b.add(new THREE.BoxGeometry(0.045, 0.24, 0.025), MAT.white, M([sx * 0.205, 0.31, 0.205]));
+    }
+  } else if (ch.id === 'bella') {
+    // Pink suit with a bright unicorn-star chest emblem and pastel shoulder bands.
+    b.add(sphere(0.105, 20, 14), stdMat(0xfff4fb, 0.38), M([0, 0.39, 0.235], [0, 0, 0], [0.72, 0.9, 0.12]));
+    b.add(new THREE.IcosahedronGeometry(0.052, 1), stdMat(0xffc928, 0.35, 0.05), M([0, 0.39, 0.255]));
+    for (const sx of [-1, 1]) {
+      b.add(new THREE.BoxGeometry(0.05, 0.19, 0.028), stdMat(0xffe6f3, 0.4), M([sx * 0.205, 0.47, 0.19], [0, 0, sx * 0.18]));
+    }
+  }
   // shoulders
   for (const sx of [-1, 1]) b.add(sphere(0.1, 14, 10), 'paint', M([sx * 0.25 * wide, 0.44, 0.02]));
   // legs toward pedals
