@@ -147,6 +147,22 @@ const menu = new Menu(uiRoot, {
 let input = null;
 let localControls = null;
 let raceLabels = null;
+let localCountdown = null;
+let localCountdownTimer = null;
+
+function showLocalCountdown(value, kind) {
+  if (!localCountdown) {
+    localCountdown = document.createElement('div');
+    localCountdown.className = 'local-countdown';
+    uiRoot.appendChild(localCountdown);
+  }
+  clearTimeout(localCountdownTimer);
+  localCountdown.textContent = value;
+  localCountdown.className = 'local-countdown show ' + kind;
+  if (kind === 'go') localCountdownTimer = setTimeout(() => {
+    if (localCountdown) localCountdown.classList.remove('show');
+  }, 1050);
+}
 
 // ---------------------------------------------------------------------------------------------
 // Game state
@@ -286,6 +302,8 @@ function goToTitle() {
   hud.hide(); hud.hideResults();
   if (localControls) localControls.show(false);
   if (raceLabels) raceLabels.remove(); raceLabels = null;
+  if (localCountdown) localCountdown.classList.remove('show');
+  clearTimeout(localCountdownTimer);
   audio.setPaused(false);
   audio.setGameplayActive(false);
   resultsShown = false;
@@ -323,6 +341,7 @@ function startRace(settings) {
     hud.reset({ player: world.player, track: world.track, laps: lastSettings.laps });
     hud.hide();
     if (localControls) localControls.show(true);
+    if (localCountdown) localCountdown.classList.remove('show');
     raceLabels = document.createElement('div'); raceLabels.className = 'local-race-labels';
     raceLabels.innerHTML = '<div class="lr-player lr-one">LUIS <span></span></div><div class="lr-player lr-two">LILLI <span></span></div>';
     uiRoot.appendChild(raceLabels);
@@ -368,6 +387,12 @@ function resume() {
   clock.getDelta();
 }
 
+bus.on('race:countdown', (d) => {
+  if (world && world.mode === 'race') showLocalCountdown(String(d.n), 'n' + d.n);
+});
+bus.on('race:go', () => {
+  if (world && world.mode === 'race') showLocalCountdown('LOS!', 'go');
+});
 bus.on('race:go', () => {
   if (state === 'countdown' || (state === 'paused' && prevState === 'countdown')) {
     if (state === 'paused') prevState = 'racing'; else setState('racing');
