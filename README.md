@@ -28,3 +28,13 @@ Dann `http://localhost:8080` öffnen. Für Android muss das Gerät die Seite üb
 ## Herkunft und Lizenz
 
 Technische Basis: [bridge-mind/turbo-kart-rally](https://github.com/bridge-mind/turbo-kart-rally), lizenziert unter MIT. Siehe [LICENSE](LICENSE). Alle Anpassungen für Luis & Lilli werden in diesem Repository entwickelt. Das Spiel ist ein eigenständiges Fanprojekt und nicht mit Nintendo verbunden.
+
+## Lokaler Zwei-Spieler-Modus (in Entwicklung)
+
+Die aktuelle Entwicklungsfassung startet ein Rennen mit Luis und Lilli als menschlichen Fahrern und sechs KI-Gegnern. Im Querformat wird die Ansicht links/rechts geteilt. Beide Spieler haben eigene Kameras und Touch-Tasten.
+
+**Touch:** Links/Rechts zum Lenken, GAS zum Beschleunigen, ■ zum Bremsen, ↗ zum Driften und ★ für Gegenstände.
+
+**Tastatur zum Testen:** Luis: Pfeiltasten oder WASD, Leertaste zum Driften, E für Gegenstand. Lilli: I/J/K/L zum Fahren, U zum Driften, O für Gegenstand.
+
+Hinweis: Die Touch-Steuerung und Split-Screen-Ansicht sind die erste technische Umsetzung und müssen noch auf echten Android-Geräten getestet und weiter abgestimmt werden.
