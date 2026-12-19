@@ -4,9 +4,9 @@ import { CHARACTERS, GAME_TITLE } from './config.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 const DIFFS = ['easy', 'normal', 'hard'];
-const DIFF_LABEL = { easy: '50cc · EASY', normal: '100cc · NORMAL', hard: '150cc · HARD' };
+const DIFF_LABEL = { easy: '50 ccm · LEICHT', normal: '100 ccm · NORMAL', hard: '150 ccm · SCHWER' };
 const LAPS = [1, 3, 5];
-const STAT_KEYS = [['speed', 'SPEED', 'SPD'], ['accel', 'ACCEL', 'ACC'], ['handling', 'HANDLING', 'HDL'], ['weight', 'WEIGHT', 'WGT']];
+const STAT_KEYS = [['speed', 'TEMPO', 'SPD'], ['accel', 'BESCHL.', 'ACC'], ['handling', 'LENKUNG', 'HDL'], ['weight', 'GEWICHT', 'WGT']];
 
 function el(tag, cls, parent, html) {
   const e = document.createElement(tag);
@@ -18,14 +18,14 @@ function el(tag, cls, parent, html) {
 const statBar = (v) => `<div class="bar">${[1, 2, 3, 4, 5].map((i) => `<i class="${i <= v ? 'on' : ''}"></i>`).join('')}</div>`;
 
 const CONTROLS_HTML = `
-  <div class="ctl"><span class="kc">↑</span><span class="kc">W</span> Accelerate</div>
-  <div class="ctl"><span class="kc">↓</span><span class="kc">S</span> Brake / Reverse</div>
-  <div class="ctl"><span class="kc">←→</span><span class="kc">A D</span> Steer</div>
-  <div class="ctl"><span class="kc wide">SPACE</span> Hop / Drift</div>
-  <div class="ctl"><span class="kc">E</span><span class="kc">X</span><span class="kc wide">L-SHIFT</span> Use item</div>
-  <div class="ctl"><span class="kc">C</span> Look back</div>
+  <div class="ctl"><span class="kc">↑</span><span class="kc">W</span> Beschleunigen</div>
+  <div class="ctl"><span class="kc">↓</span><span class="kc">S</span> Bremsen / Rückwärts</div>
+  <div class="ctl"><span class="kc">←→</span><span class="kc">A D</span> Lenken</div>
+  <div class="ctl"><span class="kc wide">SPACE</span> Springen / Driften</div>
+  <div class="ctl"><span class="kc">E</span><span class="kc">X</span><span class="kc wide">L-SHIFT</span> Gegenstand einsetzen</div>
+  <div class="ctl"><span class="kc">C</span> Nach hinten schauen</div>
   <div class="ctl"><span class="kc wide">ESC</span><span class="kc">P</span> Pause</div>
-  <div class="ctl"><span class="kc">M</span> Mute</div>`;
+  <div class="ctl"><span class="kc">M</span> Ton an/aus</div>`;
 
 export class Menu {
   constructor(uiRoot, handlers = {}) {
@@ -88,7 +88,7 @@ export class Menu {
         <div class="logo-line l2" data-text="${words.join(' ')}">${words.join(' ')}</div>
         <div class="logo-swoosh"></div>
       </div>
-      <div class="press-start">PRESS ENTER / CLICK TO START</div>
+      <div class="press-start">ENTER / KLICK ZUM STARTEN</div>
       <div class="title-foot">
         <span>© Turbo Kart Rally · original procedural game</span>
         <span class="kc">M</span> mute
@@ -99,7 +99,7 @@ export class Menu {
   _buildSelect() {
     const s = this.selectEl = el('div', 'screen select-screen', this.uiRoot);
     s.innerHTML = `
-      <div class="sel-header"><div class="sel-title">CHOOSE YOUR RACER</div><div class="sel-back">ESC · BACK</div></div>
+      <div class="sel-header"><div class="sel-title">FAHRER AUSWÄHLEN</div><div class="sel-back">ESC · ZURÜCK</div></div>
       <div class="sel-body">
         <div class="sel-grid"></div>
         <div class="sel-side">
@@ -112,9 +112,9 @@ export class Menu {
             </div>
           </div>
           <div class="opts">
-            <div class="opt" data-i="0"><span class="opt-lbl">CLASS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <div class="opt" data-i="1"><span class="opt-lbl">LAPS</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
-            <button class="btn primary race-btn" data-i="2">RACE!</button>
+            <div class="opt" data-i="0"><span class="opt-lbl">SCHWIERIGKEIT</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <div class="opt" data-i="1"><span class="opt-lbl">RUNDEN</span><span class="opt-arrow l">◀</span><span class="opt-val"></span><span class="opt-arrow r">▶</span></div>
+            <button class="btn primary race-btn" data-i="2">RENNEN STARTEN</button>
           </div>
         </div>
       </div>
@@ -162,10 +162,10 @@ export class Menu {
     const p = this.pauseEl = el('div', 'screen pause-screen', this.uiRoot);
     p.innerHTML = `
       <div class="pause-panel">
-        <div class="pause-title">PAUSED</div>
-        <button class="btn" data-a="resume">RESUME</button>
-        <button class="btn" data-a="restart">RESTART</button>
-        <button class="btn" data-a="quit">QUIT TO MENU</button>
+        <div class="pause-title">PAUSE</div>
+        <button class="btn" data-a="resume">WEITER</button>
+        <button class="btn" data-a="restart">NEUSTART</button>
+        <button class="btn" data-a="quit">ZUM MENÜ</button>
         <div class="controls-help compact">${CONTROLS_HTML}</div>
       </div>`;
     this.pauseBtns = [...p.querySelectorAll('.btn')];
@@ -176,7 +176,7 @@ export class Menu {
   }
 
   _buildLoading() {
-    this.loadingEl = el('div', 'screen loading-screen', this.uiRoot, '<div class="spinner"></div><div class="loading-text">LOADING</div>');
+    this.loadingEl = el('div', 'screen loading-screen', this.uiRoot, '<div class="spinner"></div><div class="loading-text">WIRD GELADEN</div>');
   }
 
   // ------------------------------------------------------------------ screens
@@ -191,7 +191,7 @@ export class Menu {
     this._refreshOpts();
   }
   showPause() { this.screen = 'pause'; this.pauseIndex = 0; this._refreshPause(); this._showOnly(this.pauseEl); }
-  showLoading(text = 'LOADING') {
+  showLoading(text = 'WIRD GELADEN') {
     this.screen = 'loading';
     this.loadingEl.querySelector('.loading-text').textContent = text;
     this._showOnly(this.loadingEl);
