@@ -545,9 +545,15 @@ function frame() {
       }
       safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time }));
       if (raceLabels && w.player2) {
+        const label = (kart) => {
+          const seconds = Math.max(0, w.race.raceTime || 0);
+          const clockText = Math.floor(seconds / 60) + ':' + String(Math.floor(seconds % 60)).padStart(2, '0');
+          const kmh = Math.round(Math.abs(kart.speed || 0) * 3.6);
+          return 'Runde ' + Math.max(1, kart.lap) + '/' + w.race.laps + ' · ' + kart.place + '. Platz · ' + kmh + ' km/h · ' + clockText;
+        };
         const a=raceLabels.querySelector('.lr-one span'), b=raceLabels.querySelector('.lr-two span');
-        if(a) a.textContent='Runde '+w.player.lap+'/'+w.race.laps+' · '+w.player.place+'. Platz';
-        if(b) b.textContent='Runde '+w.player2.lap+'/'+w.race.laps+' · '+w.player2.place+'. Platz';
+        if(a) a.textContent=label(w.player);
+        if(b) b.textContent=label(w.player2);
       }
     } else {
       updateAttractCamera(dt);
