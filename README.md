@@ -4,7 +4,9 @@ Ein eigenes, kinderfreundliches 3D-Kart-Rennspiel für Luis und Lilli. Zielplatt
 
 ## Entwicklungsstand
 
-Dies ist der Projektstart. Als technische Basis dient **Turbo Kart Rally** von bridge-mind (Three.js, MIT-Lizenz). Die Basis wird schrittweise zu einem lokalen Zwei-Spieler-Spiel umgebaut. Die Originaldateien und der Lizenzhinweis bleiben erhalten.
+Die technische Basis ist **Turbo Kart Rally** von bridge-mind (Three.js, MIT-Lizenz). Der lokale Zwei-Spieler-Modus mit getrennten Kameras, Touch-Steuerungen und Pausefunktion ist integriert. Menü, Rennanzeige und zentrale Hinweise sind auf Deutsch angepasst. Die Originaldateien und der Lizenzhinweis bleiben erhalten.
+
+**Noch offen:** vollständiger Gerätetest auf Android, Feinschliff der Fahrphysik und Bedienung, Performance-Prüfung sowie spätere Fahrermodelle anhand bereitgestellter Fotos.
 
 ## Geplante Spielfunktionen
 
@@ -29,7 +31,7 @@ Dann `http://localhost:8080` öffnen. Für Android muss das Gerät die Seite üb
 
 Technische Basis: [bridge-mind/turbo-kart-rally](https://github.com/bridge-mind/turbo-kart-rally), lizenziert unter MIT. Siehe [LICENSE](LICENSE). Alle Anpassungen für Luis & Lilli werden in diesem Repository entwickelt. Das Spiel ist ein eigenständiges Fanprojekt und nicht mit Nintendo verbunden.
 
-## Lokaler Zwei-Spieler-Modus (in Entwicklung)
+## Lokaler Zwei-Spieler-Modus
 
 Die aktuelle Entwicklungsfassung startet ein Rennen mit Luis und Lilli als menschlichen Fahrern und sechs KI-Gegnern. Im Querformat wird die Ansicht links/rechts geteilt. Beide Spieler haben eigene Kameras und Touch-Tasten.
 
@@ -37,4 +39,4 @@ Die aktuelle Entwicklungsfassung startet ein Rennen mit Luis und Lilli als mensc
 
 **Tastatur zum Testen:** Luis: Pfeiltasten oder WASD, Leertaste zum Driften, E für Gegenstand. Lilli: I/J/K/L zum Fahren, U zum Driften, O für Gegenstand.
 
-Hinweis: Die Touch-Steuerung, Split-Screen-Ansicht und Pausenfunktion sind implementiert, aber noch nicht auf echten Android-Geräten getestet. Bediengefühl, Leistung und Darstellung müssen dort noch geprüft und abgestimmt werden.
+**Teststatus:** Touch-Steuerung, Split-Screen-Ansicht und Pausenfunktion sind im Code implementiert. Ein echter Android-Gerätetest wurde noch nicht durchgeführt. Bediengefühl, Leistung und Darstellung müssen dort noch geprüft und abgestimmt werden.
