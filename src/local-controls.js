@@ -32,10 +32,21 @@ export class LocalControls {
     });
     this.el.querySelectorAll('.touch-player button').forEach(btn => {
       const p=Number(btn.dataset.p), a=btn.dataset.a;
-      const on=e=>{e.preventDefault(); if(a==='item') this.edges[p]=true; else this.state[p][a]=true; btn.classList.add('held');};
-      const off=e=>{e.preventDefault(); if(a!=='item') this.state[p][a]=false; btn.classList.remove('held');};
+      const on=e=>{
+        e.preventDefault();
+        if (btn.setPointerCapture && e.pointerId !== undefined) {
+          try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if(a==='item') this.edges[p]=true; else this.state[p][a]=true;
+        btn.classList.add('held');
+      };
+      const off=e=>{
+        if (e && e.preventDefault) e.preventDefault();
+        if(a!=='item') this.state[p][a]=false;
+        btn.classList.remove('held');
+      };
       btn.addEventListener('pointerdown',on);
-      ['pointerup','pointercancel','pointerleave','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,off));
+      ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>btn.addEventListener(ev,off));
     });
   }
   blank(){return {left:false,right:false,throttle:false,brake:false,drift:false,item:false};}
