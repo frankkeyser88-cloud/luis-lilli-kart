@@ -29,6 +29,7 @@ export class RaceManager {
     this.playerFinished = false;
     this.ended = false;
     this.endTimer = -1;
+    this.humanFinishTimer = -1;
     this.results = null;
     this.wrongWay = false;
     this._wrongTimer = 0;
@@ -121,6 +122,12 @@ export class RaceManager {
     if (this.player && !this.player.finished && this.phase === 'racing') this._updateWrongWay(dt);
     else if (this.wrongWay) this._setWrongWay(false);
 
+    if (this.humanFinishTimer >= 0 && !this.ended) {
+      this.humanFinishTimer -= dt;
+      const allPlayersFinished = this.players.length > 0 && this.players.every((p) => p.finished);
+      if (allPlayersFinished && this.endTimer < 0) this.endTimer = 3.8;
+      else if (this.humanFinishTimer <= 0 && this.endTimer < 0) this.endTimer = 0.5;
+    }
     if (this.endTimer >= 0) {
       this.endTimer -= dt;
       if (this.endTimer < 0 && !this.ended) this._end();
@@ -170,8 +177,10 @@ export class RaceManager {
     this._emit('race:finish', { kart: k, place, time: k.finishTime });
     if (this.players.includes(k)) {
       this.playerFinished = this.players.every((p) => p.finished);
-      // Give the other local human a short chance to finish before showing results.
-      if (this.endTimer < 0) this.endTimer = 3.8;
+      // Keep the race open for the second local player, with a safety timeout
+      // in case that player abandons the race.
+      if (this.humanFinishTimer < 0) this.humanFinishTimer = 45;
+      if (this.playerFinished && this.endTimer < 0) this.endTimer = 3.8;
       this._setWrongWay(false);
     }
     if (this._finishCount >= this.karts.length && this.endTimer < 0 && !this.ended && this.player) this.endTimer = 1;
