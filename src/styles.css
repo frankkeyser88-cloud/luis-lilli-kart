@@ -491,3 +491,35 @@ button { font: inherit; color: inherit; }
 @media (prefers-reduced-motion: reduce) {
   .logo, .press-start, .btn.focus, .item-slot.filled { animation: none !important; }
 }
+
+
+/* Luis & Lilli local split-screen mode */
+.local-controls { position:absolute; inset:0; z-index:30; display:none; pointer-events:none; user-select:none; -webkit-user-select:none; touch-action:none; }
+.local-controls.visible { display:block; }
+.touch-player { position:absolute; top:0; bottom:0; width:50%; pointer-events:none; }
+.touch-player-1 { left:0; }
+.touch-player-2 { right:0; }
+.touch-player-1::after { content:""; position:absolute; top:0; right:0; bottom:0; width:2px; background:rgba(255,255,255,.55); box-shadow:0 0 10px #fff; }
+.touch-steer { position:absolute; left:12px; bottom:16px; display:flex; gap:8px; pointer-events:auto; }
+.touch-drive { position:absolute; right:12px; bottom:14px; display:grid; grid-template-columns:repeat(2,54px); gap:8px; pointer-events:auto; }
+.touch-player-2 .touch-steer { left:12px; }
+.touch-player-2 .touch-drive { right:12px; }
+.touch-player button { width:54px; height:54px; border:2px solid rgba(255,255,255,.9); border-radius:17px; color:#fff; font:900 20px system-ui; background:rgba(20,28,65,.72); box-shadow:0 4px 0 rgba(0,0,0,.4); touch-action:none; }
+.touch-player button[data-a="throttle"] { background:rgba(20,150,80,.88); font-size:14px; }
+.touch-player button[data-a="brake"] { background:rgba(190,55,55,.82); }
+.touch-player button[data-a="drift"] { background:rgba(35,110,210,.86); }
+.touch-player button[data-a="item"] { background:rgba(175,105,20,.88); }
+.touch-player button.held { transform:translateY(3px) scale(.96); filter:brightness(1.35); box-shadow:0 1px 0 rgba(0,0,0,.4); }
+.local-race-labels { position:absolute; z-index:25; left:0; right:0; top:7px; display:flex; justify-content:space-between; pointer-events:none; font:900 clamp(10px,2.1vw,17px) system-ui; text-shadow:0 2px 3px #000; }
+.lr-player { width:50%; padding:4px 9px; color:white; box-sizing:border-box; }
+.lr-player span { display:block; font-size:clamp(9px,1.7vw,13px); opacity:.95; }
+.lr-one { text-align:left; color:#ff7777; }
+.lr-two { text-align:right; color:#ff9bd1; }
+@media (orientation:portrait) {
+  .local-controls.visible::before { content:"Bitte drehe das Handy ins Querformat."; position:absolute; inset:0; display:grid; place-items:center; background:#10172b; color:white; font:900 20px system-ui; text-align:center; z-index:50; }
+}
+@media (max-height:430px) {
+  .touch-player button { width:46px; height:46px; border-radius:14px; }
+  .touch-steer { bottom:8px; left:8px; }
+  .touch-drive { bottom:8px; right:8px; grid-template-columns:repeat(2,46px); gap:5px; }
+}
