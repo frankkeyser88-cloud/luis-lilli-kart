@@ -289,7 +289,7 @@ function goToTitle() {
   audio.setPaused(false);
   audio.setGameplayActive(false);
   resultsShown = false;
-  menu.showLoading('LOADING');
+  menu.showLoading('WIRD GELADEN');
   setTimeout(() => {
     buildAttract();
     onResize();
@@ -302,7 +302,7 @@ function goToTitle() {
 function startRace(settings) {
   lastSettings = { ...lastSettings, ...settings };
   hud.hide(); hud.hideResults();
-  menu.showLoading('GET READY!');
+  menu.showLoading('BEREIT MACHEN!');
   audio.setPaused(false);
   audio.stopMusic();
   setState('loading');
@@ -313,7 +313,7 @@ function startRace(settings) {
       onResize();
     } catch (e) {
       report('buildWorld', e);
-      menu.showLoading('RACE FAILED TO LOAD — SEE CONSOLE');
+      menu.showLoading('RENNEN KONNTE NICHT GELADEN WERDEN');
       setTimeout(goToTitle, 2500);
       return;
     }
@@ -340,7 +340,7 @@ function showIntroCard() {
   uiRoot.appendChild(introCard);
   const name = (world && world.track && world.track.name) || 'Grand Circuit';
   const d = { easy: '50cc', normal: '100cc', hard: '150cc' }[lastSettings.difficulty] || '';
-  introCard.innerHTML = `<div class="ic-sub">${d} · ${lastSettings.laps} LAP${lastSettings.laps > 1 ? 'S' : ''}</div><div class="ic-name">${name}</div><div class="ic-skip">ENTER · SKIP</div>`;
+  introCard.innerHTML = `<div class="ic-sub">${d} · ${lastSettings.laps} RUNDEN</div><div class="ic-name">${name}</div><div class="ic-skip">ENTER · ÜBERSPRINGEN</div>`;
   introCard.classList.remove('show'); void introCard.offsetWidth; introCard.classList.add('show');
 }
 function hideIntroCard() { if (introCard) introCard.classList.remove('show'); }
@@ -406,7 +406,7 @@ window.addEventListener('game:touch-pause', () => { if (RACE_STATES.has(state)) 
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyM' && !e.repeat) {
     const muted = audio.toggleMute();
-    hud.toast(muted ? 'SOUND OFF' : 'SOUND ON');
+    hud.toast(muted ? 'TON AUS' : 'TON AN');
     return;
   }
   if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
@@ -574,7 +574,7 @@ function frame() {
 // ---------------------------------------------------------------------------------------------
 async function boot() {
   document.body.dataset.state = 'boot';
-  menu.showLoading('LOADING');
+  menu.showLoading('WIRD GELADEN');
   requestAnimationFrame(frame);
   await loadModules();
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
