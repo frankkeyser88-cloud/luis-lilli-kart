@@ -1,6 +1,6 @@
 // Shared tuning + roster. Every module reads from here; do not duplicate these values.
 
-export const GAME_TITLE = 'Luis & Lilli Kart-Abenteuer';
+export const GAME_TITLE = 'Luis & Lillie Kart-Abenteuer';
 
 export const RACE = {
   laps: 3,
@@ -33,7 +33,7 @@ export const PHYSICS = {
 export const CHARACTERS = [
   { id: 'blaze',  name: 'Luis',  color: 0xe53935, accent: 0xffffff, skin: 0xffcc99, hat: 'cap',     stats: { speed: 3, accel: 3, handling: 3, weight: 3 } },
   { id: 'zippy',  name: 'Zippy',  color: 0x43a047, accent: 0xffffff, skin: 0xffcc99, hat: 'cap',     stats: { speed: 3, accel: 4, handling: 3, weight: 2 } },
-  { id: 'bella',  name: 'Lilli',  color: 0xf06292, accent: 0xfff176, skin: 0xffe0bd, hat: 'unicorn',   stats: { speed: 2, accel: 4, handling: 5, weight: 2 } },
+  { id: 'bella',  name: 'Lillie',  color: 0xf06292, accent: 0xfff176, skin: 0xffe0bd, hat: 'unicorn',   stats: { speed: 2, accel: 4, handling: 5, weight: 2 } },
   { id: 'toadly', name: 'Toadly', color: 0x1e88e5, accent: 0xffffff, skin: 0xffe0bd, hat: 'mushroom',stats: { speed: 2, accel: 5, handling: 4, weight: 1 } },
   { id: 'rex',    name: 'Rex',    color: 0x2e7d32, accent: 0xff8f00, skin: 0x9ccc65, hat: 'horns',   stats: { speed: 5, accel: 1, handling: 2, weight: 5 } },
   { id: 'grumbo', name: 'Grumbo', color: 0xfdd835, accent: 0x6a1b9a, skin: 0xffcc99, hat: 'cap',     stats: { speed: 4, accel: 2, handling: 2, weight: 4 } },
