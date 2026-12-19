@@ -653,9 +653,11 @@ function buildHead(ch, st) {
   // neck
   b.add(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 12), skin, M([0, -0.27, 0]));
 
-  const eyeYaw = 0.34, eyePitch = st.snout === 'dino' ? 0.34 : st.snout ? 0.2 : 0.06;
-  addEye(b, dirYP(eyeYaw, eyePitch), R, st, { side: 1, roll: 0.06 });
-  addEye(b, dirYP(-eyeYaw, eyePitch), R, st, { side: -1, roll: -0.06 });
+  const eyeYaw = st.photoFace === 'luis' ? 0.31 : st.photoFace === 'lillie' ? 0.35 : 0.34;
+  const eyePitch = st.snout === 'dino' ? 0.34 : st.snout ? 0.2 : (st.photoFace ? 0.075 : 0.06);
+  const eyeScale = st.photoFace === 'luis' ? 0.88 : st.photoFace === 'lillie' ? 1.08 : 1;
+  addEye(b, dirYP(eyeYaw, eyePitch), R, st, { side: 1, roll: 0.06, scale: eyeScale });
+  addEye(b, dirYP(-eyeYaw, eyePitch), R, st, { side: -1, roll: -0.06, scale: eyeScale });
 
   // brows
   if (st.brows === 'grumpy' || st.brows === 'dino') {
@@ -679,19 +681,28 @@ function buildHead(ch, st) {
     for (const sx of [-1, 1]) b.add(sphere(0.016, 8, 6), MAT.pupil, M([sx * 0.05, -0.02, 0.365]));
   } else {
     // nose
-    const nr = st.bigNose ? 0.085 : 0.05;
+    const nr = st.bigNose ? 0.085 : st.photoFace === 'luis' ? 0.052 : st.photoFace === 'lillie' ? 0.045 : 0.05;
     const nd = dirYP(0, -0.12);
-    b.add(sphere(nr, 16, 12), stdMat(hexShift(ch.skin, 0.94, 1.2), 0.55), MQ(nd.clone().multiplyScalar(R * 0.98), faceDir(nd), [1, 0.9, 1]));
+    b.add(sphere(nr, 20, 14), stdMat(hexShift(ch.skin, 0.94, 1.2), 0.55),
+      MQ(nd.clone().multiplyScalar(R * 0.98), faceDir(nd), st.photoFace === 'luis' ? [1.12, 0.88, 1] : [0.94, 0.88, 1]));
     // Photo-guided open smile: a wider curved mouth and visible upper teeth.
     const smileWidth = st.photoFace === 'luis' ? 0.105 : st.photoFace === 'lillie' ? 0.115 : 0.065;
     const md = dirYP(0, -0.4);
     b.add(new THREE.TorusGeometry(smileWidth, 0.016, 7, 24, PI), MAT.mouth,
       MQ(md.clone().multiplyScalar(R * 0.96), faceDir(md, PI), [1, 0.82, 1]));
     if (st.photoFace) {
+      // Distinct cheek and jaw proportions, guided by each child's portrait.
+      const jawWidth = st.photoFace === 'luis' ? 0.91 : 0.84;
+      const jaw = new THREE.Group();
+      jaw.position.set(0, -0.105, 0.02);
+      jaw.scale.set(jawWidth, st.photoFace === 'luis' ? 0.88 : 0.94, 0.96);
+      // A subtle lower-face volume softens the transition into the chin.
+      b.add(sphere(1, 24, 16), skin, M([0, -0.155, 0.045], [0, 0, 0],
+        [st.photoFace === 'luis' ? 0.205 : 0.19, 0.105, 0.11]));
       const toothMat = stdMat(0xfffdf4, 0.34, 0, null, 'smileTeeth');
       const toothY = -0.115;
       const toothZ = 0.286;
-      const toothW = st.photoFace === 'luis' ? 0.047 : 0.052;
+      const toothW = st.photoFace === 'luis' ? 0.039 : 0.048;
       for (let j = -1; j <= 1; j++) {
         const x = j * (toothW + 0.006);
         b.add(new RoundedBoxGeometry(toothW, 0.052, 0.018, 2, 0.008), toothMat,
