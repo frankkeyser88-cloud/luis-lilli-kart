@@ -5,9 +5,7 @@ import { formatTime } from './race.js';
 
 const hex = (c) => '#' + (c >>> 0).toString(16).padStart(6, '0').slice(-6);
 export const ordinal = (n) => {
-  const s = ['th', 'st', 'nd', 'rd'];
-  const v = n % 100;
-  return s[(v - 20) % 10] || s[v] || s[0];
+  return '.';
 };
 export const PLACE_COLORS = ['#ffd23f', '#e3ecf5', '#f0a162', '#8fdcff', '#8fdcff', '#8fdcff', '#ff8a8a', '#ff6b6b'];
 
@@ -223,7 +221,7 @@ export class HUD {
     this.speedCtx = this.speedCanvas.getContext('2d');
     this.speedText = el('div', 'speed-val', this.speedo, '0');
     el('div', 'speed-unit', this.speedo, 'km/h');
-    this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFTEN');
+    this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFTENEN');
     this.placeEl = el('div', 'hud-place', this.br, '<span class="num">1</span><span class="suf">st</span>');
     this.placeNum = this.placeEl.querySelector('.num');
     this.placeSuf = this.placeEl.querySelector('.suf');
@@ -518,7 +516,7 @@ export class HUD {
     if (L.dl !== dl) {
       L.dl = dl;
       this.driftPill.className = 'drift-pill' + (dl >= 0 ? ' show lvl' + dl : '');
-      this.driftPill.textContent = dl >= 3 ? 'ULTRA' : dl === 2 ? 'SUPER' : dl === 1 ? 'MINI' : 'DRIFTEN';
+      this.driftPill.textContent = dl >= 3 ? 'ULTRA' : dl === 2 ? 'SUPER' : dl === 1 ? 'MINI' : 'DRIFTENEN';
     }
 
     // standings
@@ -563,8 +561,8 @@ export class HUD {
         <div class="res-sub">${laps || ''} RUNDEN · ENDERGEBNIS</div>
         <div class="res-table">${rows}</div>
         <div class="res-buttons">
-          <button class="btn primary" data-act="restart">RACE AGAIN</button>
-          <button class="btn" data-act="menu">MAIN MENU</button>
+          <button class="btn primary" data-act="restart">NOCHMAL FAHREN</button>
+          <button class="btn" data-act="menu">HAUPTMENÜ</button>
         </div>
       </div>`;
     R.classList.remove('hidden');
