@@ -5,7 +5,7 @@ export class LocalControls {
     this.root = root;
     this.keys = new Set();
     this.edges = [false, false];
-    this._down = e => { this.keys.add(e.code); };
+    this._down = e => { if (!this.keys.has(e.code)) { if (e.code === 'KeyE') this.edges[0]=true; if (e.code === 'KeyO') this.edges[1]=true; } this.keys.add(e.code); };
     this._up = e => { this.keys.delete(e.code); };
     window.addEventListener('keydown', this._down);
     window.addEventListener('keyup', this._up);
@@ -43,7 +43,7 @@ export class LocalControls {
     const throttle=s.throttle || (p1 ? k.has('ArrowUp')||k.has('KeyW') : k.has('KeyI'));
     const brake=s.brake || (p1 ? k.has('ArrowDown')||k.has('KeyS') : k.has('KeyK'));
     const drift=s.drift || (p1 ? k.has('Space')||k.has('ShiftRight') : k.has('KeyU'));
-    const item=this.edges[p] || (p1 ? k.has('KeyE') : k.has('KeyO'));
+    const item=this.edges[p];
     this.edges[p]=false;
     return {throttle:throttle?1:0,brake:brake?1:0,steer:(right?1:0)-(left?1:0),drift,item,lookBack:false};
   }
