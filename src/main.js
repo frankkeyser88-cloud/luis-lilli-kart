@@ -39,8 +39,10 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
-const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 3000);
+const camera = new THREE.PerspectiveCamera(62, (window.innerWidth / 2) / window.innerHeight, 0.1, 3000);
 camera.position.set(0, 30, 60);
+const camera2 = new THREE.PerspectiveCamera(62, (window.innerWidth / 2) / window.innerHeight, 0.1, 3000);
+camera2.position.set(0, 30, 60);
 
 const fallbackScene = new THREE.Scene();
 fallbackScene.background = new THREE.Color(0x2a6fdb);
@@ -56,8 +58,8 @@ composer.addPass(new OutputPass());
 
 function onResize() {
   const w = window.innerWidth, h = window.innerHeight;
-  camera.aspect = w / h;
-  camera.updateProjectionMatrix();
+  camera.aspect = (w / 2) / h; camera.updateProjectionMatrix();
+  camera2.aspect = (w / 2) / h; camera2.updateProjectionMatrix();
   renderer.setSize(w, h, false);
   composer.setSize(w, h);
   bloom.setSize(w, h);
@@ -70,7 +72,7 @@ window.addEventListener('resize', onResize);
 const mods = {};
 async function loadModules() {
   const specs = {
-    track: './track.js', kart: './kart.js', ai: './ai.js', input: './input.js',
+    track: './track.js', kart: './kart.js', ai: './ai.js', input: './input.js', localControls: './local-controls.js',
     items: './items.js', effects: './effects.js', models: './models.js', camera: './camera.js',
   };
   await Promise.all(Object.entries(specs).map(async ([k, p]) => {
@@ -140,6 +142,8 @@ const menu = new Menu(uiRoot, {
   onScreen: (s) => { setState(s === 'select' ? 'select' : 'title'); },
 });
 let input = null;
+let localControls = null;
+let raceLabels = null;
 
 // ---------------------------------------------------------------------------------------------
 // Game state
@@ -171,33 +175,32 @@ function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.r
 function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RACE.laps }) {
   if (!mods.track || !mods.track.createTrack) throw new Error('track.js unavailable');
   if (!mods.kart || !mods.kart.Kart) throw new Error('kart.js unavailable');
-  const w = { mode, difficulty, laps, karts: [], ais: [], playerAI: null, player: null, scene: new THREE.Scene() };
+  const w = { mode, difficulty, laps, karts: [], ais: [], playerAI: null, player: null, player2: null, scene: new THREE.Scene() };
   w.track = mods.track.createTrack(w.scene, renderer);
 
   // roster: attract mode = every character in order (kart index == character index)
   let chars;
   if (mode === 'race') {
-    const others = shuffle(CHARACTERS.filter((_, i) => i !== characterIndex));
-    chars = [CHARACTERS[characterIndex], ...others];
+    const secondIndex = characterIndex === 2 ? 3 : 2;
+    const others = shuffle(CHARACTERS.filter((_, i) => i !== characterIndex && i !== secondIndex));
+    chars = [CHARACTERS[characterIndex], CHARACTERS[secondIndex], ...others];
   } else chars = CHARACTERS.slice();
 
   const { Kart } = mods.kart;
   for (let i = 0; i < RACE.racers; i++) {
     const character = chars[i % chars.length];
-    const isPlayer = mode === 'race' && i === 0;
+    const isPlayer = mode === 'race' && i < 2;
     const model = makeKartModel(character);
     const kart = new Kart({ scene: w.scene, track: w.track, character, isPlayer, index: i, model });
     w.karts.push(kart);
-    if (isPlayer) w.player = kart;
+    if (isPlayer && i === 0) w.player = kart;
+    if (isPlayer && i === 1) w.player2 = kart;
   }
 
   // grid order: player mid-pack (slot 4 or 5), others shuffled
   const gridOrder = new Array(RACE.racers);
-  const rest = shuffle(w.karts.filter((k) => k !== w.player));
-  if (w.player) {
-    const slot = 4 + ((Math.random() * 2) | 0);
-    gridOrder[slot] = w.player;
-  }
+  const rest = shuffle(w.karts.filter((k) => k !== w.player && k !== w.player2));
+  if (w.player) { gridOrder[3] = w.player; gridOrder[4] = w.player2; }
   for (let i = 0; i < gridOrder.length; i++) if (!gridOrder[i]) gridOrder[i] = rest.shift();
 
   w.race = new RaceManager({ track: w.track, karts: w.karts, player: w.player, laps, silent: mode !== 'race' });
@@ -205,7 +208,7 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
 
   const AIClass = (mods.ai && mods.ai.AIDriver) || null;
   for (const k of w.karts) {
-    if (k === w.player) continue;
+    if (k === w.player || k === w.player2) continue;
     let ai = null;
     if (AIClass) ai = safe('ai.ctor', () => new AIClass(k, w.track, { difficulty: mode === 'race' ? difficulty : 'hard' }));
     w.ais.push(ai || new FallbackAI(k, w.track));
@@ -214,8 +217,10 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   if (mods.items && mods.items.ItemSystem) w.items = safe('items.ctor', () => new mods.items.ItemSystem({ scene: w.scene, track: w.track, karts: w.karts }));
   if (mods.effects && mods.effects.Effects) w.effects = safe('effects.ctor', () => new mods.effects.Effects(w.scene, camera));
   w.chase = (mods.camera && mods.camera.ChaseCamera && safe('camera.ctor', () => new mods.camera.ChaseCamera(camera))) || new FallbackCamera(camera);
+  w.chase2 = (mods.camera && mods.camera.ChaseCamera && safe('camera2.ctor', () => new mods.camera.ChaseCamera(camera2))) || new FallbackCamera(camera2);
   w.ctx = { karts: w.karts, player: w.player || w.karts[0], itemSystem: w.items || null, time: 0 };
   if (w.player) safe('camera.snap', () => w.chase.snap(w.player));
+  if (w.player2) safe('camera2.snap', () => w.chase2.snap(w.player2));
 
   renderPass.scene = w.scene;
   return w;
@@ -233,6 +238,7 @@ function disposeWorld() {
   safe('dispose.race', () => w.race && w.race.dispose());
   safe('dispose.ai', () => { for (const a of [...w.ais, w.playerAI]) a && a.dispose && a.dispose(); });
   safe('dispose.chase', () => w.chase && w.chase.dispose && w.chase.dispose());
+  safe('dispose.chase2', () => w.chase2 && w.chase2.dispose && w.chase2.dispose());
   // sweep anything left in the scene graph
   safe('dispose.scene', () => {
     const seen = new Set();
@@ -275,6 +281,8 @@ function buildAttract() {
 
 function goToTitle() {
   hud.hide(); hud.hideResults();
+  if (localControls) localControls.show(false);
+  if (raceLabels) raceLabels.remove(); raceLabels = null;
   audio.setPaused(false);
   audio.setGameplayActive(false);
   resultsShown = false;
@@ -308,7 +316,11 @@ function startRace(settings) {
     introTimer = 0;
     seenErrors.clear();
     hud.reset({ player: world.player, track: world.track, laps: lastSettings.laps });
-    hud.show();
+    hud.hide();
+    if (localControls) localControls.show(true);
+    raceLabels = document.createElement('div'); raceLabels.className = 'local-race-labels';
+    raceLabels.innerHTML = '<div class="lr-player lr-one">LUIS <span></span></div><div class="lr-player lr-two">LILLI <span></span></div>';
+    uiRoot.appendChild(raceLabels);
     menu.hideAll();
     audio.setGameplayActive(true);
     uiRoot.classList.remove('no-world');
@@ -466,8 +478,7 @@ function simulate(w, dt) {
 
   // player input (always drain the controller so edge-triggered presses don't queue up)
   if (racing && player) {
-    let raw = null;
-    if (input) raw = safe('input.getInput', () => input.getInput());
+    let raw = localControls ? localControls.getInput(0) : (input ? safe('input.getInput', () => input.getInput()) : NEUTRAL);
     if (input) safe('input.pause', () => input.consumePressed && input.consumePressed('pause'));
     playerInput = raw || NEUTRAL;
     if (debug.autopilot && !w.playerAI && !player.controlsLocked) {
@@ -481,6 +492,7 @@ function simulate(w, dt) {
     } else {
       player.input = raw || { ...NEUTRAL };
     }
+    if (w.player2) w.player2.input = (w.player2.controlsLocked || w.player2.finished) ? { ...NEUTRAL } : (localControls ? localControls.getInput(1) : { ...NEUTRAL });
   }
 
   for (let i = 0; i < w.ais.length; i++) {
@@ -521,8 +533,14 @@ function frame() {
         const mode = state === 'intro' ? 'intro' : state === 'countdown' ? 'countdown' : state === 'finished' ? 'finish' : 'race';
         const lookBack = !!(state === 'racing' && playerInput && playerInput.lookBack);
         safe('camera.update', () => w.chase.update(dt, w.player, { lookBack, mode }));
+        if (w.player2) safe('camera2.update', () => w.chase2.update(dt, w.player2, { mode: w.player2.finished ? 'finish' : mode }));
       }
       safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time }));
+      if (raceLabels && w.player2) {
+        const a=raceLabels.querySelector('.lr-one span'), b=raceLabels.querySelector('.lr-two span');
+        if(a) a.textContent='Runde '+w.player.lap+'/'+w.race.laps+' · '+w.player.place+'. Platz';
+        if(b) b.textContent='Runde '+w.player2.lap+'/'+w.race.laps+' · '+w.player2.place+'. Platz';
+      }
     } else {
       updateAttractCamera(dt);
     }
@@ -532,7 +550,15 @@ function frame() {
     safe('audio.update', () => audio.update(dt, { camera }));
   }
 
-  try { composer.render(dt); } catch (e) { report('render', e); }
+  try {
+    if (world && world.mode === 'race' && world.player2) {
+      const w=window.innerWidth, h=window.innerHeight, half=Math.floor(w/2);
+      renderer.setScissorTest(true); renderer.setClearColor(0x10172b,1); renderer.clear(true,true,true);
+      renderer.setViewport(0,0,half,h); renderer.setScissor(0,0,half,h); renderer.render(world.scene,camera);
+      renderer.setViewport(half,0,w-half,h); renderer.setScissor(half,0,w-half,h); renderer.render(world.scene,camera2);
+      renderer.setScissorTest(false);
+    } else { renderer.setScissorTest(false); renderer.render(renderPass.scene,camera); }
+  } catch (e) { renderer.setScissorTest(false); report('render', e); }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -544,6 +570,7 @@ async function boot() {
   requestAnimationFrame(frame);
   await loadModules();
   if (mods.input && mods.input.InputController) input = safe('input.ctor', () => new mods.input.InputController());
+  if (mods.localControls && mods.localControls.LocalControls) localControls = safe('local-controls.ctor', () => new mods.localControls.LocalControls(uiRoot));
   if (mods.models && mods.models.createCharacterPortrait) {
     const fn = (c) => mods.models.createCharacterPortrait(c);
     safe('portraits', () => menu.setPortraitProvider(fn));
