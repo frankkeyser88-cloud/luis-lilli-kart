@@ -324,9 +324,9 @@ const sphere = (r = 1, w = 24, h = 16, ...rest) => new THREE.SphereGeometry(r, w
 // Character styles
 // ---------------------------------------------------------------------------------------------
 const STYLE = {
-  blaze:  { hair: 0xf0d18a, eye: 0x526d83, shortHair: true, gloves: true },
+  blaze:  { hair: 0xf0d18a, eye: 0x526d83, shortHair: true, photoFace: 'luis', gloves: true },
   zippy:  { hair: 0x5a3316, eye: 0x2e9d4a, freckles: true, gloves: true, tuft: true },
-  bella:  { hair: 0xf3d28a, eye: 0x4c83a5, longHair: true, lashes: true, gloves: true, lips: true, unicorn: true },
+  bella:  { hair: 0xf3d28a, eye: 0x4c83a5, longHair: true, photoFace: 'lillie', lashes: true, gloves: true, lips: true, unicorn: true },
   toadly: { eye: 0x1b1b24, gloves: true, vest: true },
   rex:    { eye: 0xff8f00, snout: 'dino', gloves: false, tail: true, brows: 'dino' },
   grumbo: { hair: 0x2c1d12, eye: 0x6a1b9a, mustache: 'big', brows: 'grumpy', wide: 1.18, bigNose: true, gloves: true },
@@ -648,7 +648,8 @@ function buildHead(ch, st) {
   const R = K.headR;
   const skin = stdMat(ch.skin, 0.6, 0, { envMapIntensity: 0.35, emissive: hexShift(ch.skin, 0.5, 1.1), emissiveIntensity: 0.18 }, 'skin');
   b.push(M([0, 0.28, 0]));
-  b.add(sphere(R, 36, 26), skin);
+  const faceScale = st.photoFace === 'luis' ? [0.98, 1.04, 0.96] : st.photoFace === 'lillie' ? [0.96, 1.06, 0.94] : [1, 1, 1];
+  b.add(sphere(R, 40, 30), skin, M([0, 0, 0], [0, 0, 0], faceScale));
   // neck
   b.add(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 12), skin, M([0, -0.27, 0]));
 
@@ -681,9 +682,29 @@ function buildHead(ch, st) {
     const nr = st.bigNose ? 0.085 : 0.05;
     const nd = dirYP(0, -0.12);
     b.add(sphere(nr, 16, 12), stdMat(hexShift(ch.skin, 0.94, 1.2), 0.55), MQ(nd.clone().multiplyScalar(R * 0.98), faceDir(nd), [1, 0.9, 1]));
-    // smile
+    // Photo-guided open smile: a wider curved mouth and visible upper teeth.
+    const smileWidth = st.photoFace === 'luis' ? 0.105 : st.photoFace === 'lillie' ? 0.115 : 0.065;
     const md = dirYP(0, -0.4);
-    b.add(new THREE.TorusGeometry(0.065, 0.014, 6, 16, PI), st.lips ? stdMat(0xd81b60, 0.4) : MAT.mouth, MQ(md.clone().multiplyScalar(R * 0.96), faceDir(md, PI), [1, 0.8, 1]));
+    b.add(new THREE.TorusGeometry(smileWidth, 0.016, 7, 24, PI), MAT.mouth,
+      MQ(md.clone().multiplyScalar(R * 0.96), faceDir(md, PI), [1, 0.82, 1]));
+    if (st.photoFace) {
+      const toothMat = stdMat(0xfffdf4, 0.34, 0, null, 'smileTeeth');
+      const toothY = -0.115;
+      const toothZ = 0.286;
+      const toothW = st.photoFace === 'luis' ? 0.047 : 0.052;
+      for (let j = -1; j <= 1; j++) {
+        const x = j * (toothW + 0.006);
+        b.add(new RoundedBoxGeometry(toothW, 0.052, 0.018, 2, 0.008), toothMat,
+          M([x, toothY + (j === 0 ? 0.004 : 0), toothZ], [0.04, 0, j * -0.035]));
+      }
+      // Soft cheek volume gives each child a less generic, more youthful face silhouette.
+      const cheek = stdMat(hexShift(ch.skin, 1.05, 0.78), 0.72, 0, { transparent: true, opacity: 0.34 }, 'photoCheek');
+      for (const sx of [-1, 1]) {
+        const d = dirYP(sx * 0.58, -0.2);
+        b.add(sphere(1, 16, 12), cheek,
+          MQ(d.clone().multiplyScalar(R * 0.96), faceDir(d), [0.075, 0.052, 0.022]));
+      }
+    }
     // ears
     for (const sx of [-1, 1]) b.add(sphere(0.07, 12, 10), skin, M([sx * R * 0.95, -0.02, 0.0], [0, 0, 0], [0.55, 1, 0.8]));
   }
