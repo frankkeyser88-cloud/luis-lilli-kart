@@ -593,6 +593,22 @@ function buildTorso(ch, st) {
       b.add(new THREE.BoxGeometry(0.05, 0.19, 0.028), stdMat(0xffe6f3, 0.4), M([sx * 0.205, 0.47, 0.19], [0, 0, sx * 0.18]));
     }
   }
+  if (ch.id === 'blaze') {
+    // Blue-white-red sleeve and trouser piping, plus a small chest zipper.
+    const red = stdMat(0xc62828, 0.5);
+    for (const sx of [-1, 1]) {
+      b.add(new THREE.TorusGeometry(0.085, 0.014, 6, 18), MAT.white, M([sx * 0.25, 0.43, 0.02], [PI / 2, 0, 0]));
+      b.add(new THREE.BoxGeometry(0.025, 0.18, 0.018), red, M([sx * 0.17, 0.1, 0.115]));
+    }
+    b.add(new THREE.BoxGeometry(0.012, 0.18, 0.012), MAT.chrome, M([0, 0.49, 0.238]));
+  } else if (ch.id === 'bella') {
+    // Pastel sleeve cuffs and a small decorative zipper pull.
+    const cuff = stdMat(0xfff0f7, 0.42);
+    for (const sx of [-1, 1]) {
+      b.add(new THREE.TorusGeometry(0.085, 0.016, 6, 18), cuff, M([sx * 0.25, 0.43, 0.02], [PI / 2, 0, 0]));
+    }
+    b.add(new THREE.SphereGeometry(0.022, 12, 8), stdMat(0xffd34d, 0.35), M([0.025, 0.48, 0.24]));
+  }
   // shoulders
   for (const sx of [-1, 1]) b.add(sphere(0.1, 14, 10), 'paint', M([sx * 0.25 * wide, 0.44, 0.02]));
   // legs toward pedals
