@@ -584,6 +584,7 @@ async function boot() {
     hud.setPortraitProvider(fn);
   }
   buildAttract();
+  onResize();
   menu.showTitle();
   setState('title');
   audio.playMusic('menu');
