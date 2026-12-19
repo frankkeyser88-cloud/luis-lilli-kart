@@ -722,25 +722,34 @@ function buildHead(ch, st) {
     // Photo-guided open smile: a wider curved mouth and visible upper teeth.
     const smileWidth = st.photoFace === 'luis' ? 0.125 : st.photoFace === 'lillie' ? 0.145 : 0.065;
     const md = dirYP(0, -0.4);
-    b.add(new THREE.TorusGeometry(smileWidth, 0.016, 7, 24, PI), MAT.mouth,
+    // Recessed smile opening with a soft curved lip edge.
+    if (st.photoFace) {
+      b.add(sphere(1, 24, 14), MAT.mouth,
+        M([0, -0.115, 0.266], [0.08, 0, 0], [smileWidth * 0.88, 0.043, 0.018]));
+    }
+    b.add(new THREE.TorusGeometry(smileWidth, 0.013, 8, 28, PI), stdMat(0x9d5360, 0.58, 0, null, 'lipEdge'),
       MQ(md.clone().multiplyScalar(R * 0.96), faceDir(md, PI), [1, 0.82, 1]));
     if (st.photoFace) {
-      // Distinct cheek and jaw proportions, guided by each child's portrait.
-      const jawWidth = st.photoFace === 'luis' ? 0.91 : 0.84;
-      const jaw = new THREE.Group();
-      jaw.position.set(0, -0.105, 0.02);
-      jaw.scale.set(jawWidth, st.photoFace === 'luis' ? 0.88 : 0.94, 0.96);
-      // A subtle lower-face volume softens the transition into the chin.
-      b.add(sphere(1, 28, 20), skin, M([0, -0.155, 0.045], [0, 0, 0],
-        [st.photoFace === 'luis' ? 0.235 : 0.185, st.photoFace === 'luis' ? 0.12 : 0.11, 0.12]));
+      // Distinct cheek and jaw proportions, guided by the supplied portraits.
+      // The lower-face volume blends the chin into the cheek silhouette.
+      b.add(sphere(1, 32, 22), skin, M([0, -0.155, 0.045], [0, 0, 0],
+        [st.photoFace === 'luis' ? 0.235 : 0.205, st.photoFace === 'luis' ? 0.12 : 0.115, 0.12]));
       const toothMat = stdMat(0xfffdf4, 0.34, 0, null, 'smileTeeth');
-      const toothY = -0.115;
-      const toothZ = 0.286;
-      const toothW = st.photoFace === 'luis' ? 0.035 : 0.043;
-      for (let j = -1; j <= 1; j++) {
-        const x = j * (toothW + 0.006);
-        b.add(new RoundedBoxGeometry(toothW, 0.052, 0.018, 2, 0.008), toothMat,
-          M([x, toothY + (j === 0 ? 0.004 : 0), toothZ], [0.04, 0, j * -0.035]));
+      const toothY = -0.105;
+      const toothZ = 0.291;
+      if (st.photoFace === 'luis') {
+        // Luis' portrait shows a small natural space between the upper front teeth.
+        for (const x of [-0.054, -0.018, 0.018, 0.054]) {
+          const width = Math.abs(x) < 0.02 ? 0.026 : 0.031;
+          b.add(new RoundedBoxGeometry(width, 0.047, 0.018, 3, 0.006), toothMat,
+            M([x + (x < 0 ? -0.006 : 0.006), toothY, toothZ], [0.04, 0, x * -0.3]));
+        }
+      } else {
+        for (let j = -1; j <= 1; j++) {
+          const x = j * 0.047;
+          b.add(new RoundedBoxGeometry(0.041, 0.05, 0.018, 3, 0.007), toothMat,
+            M([x, toothY + (j === 0 ? 0.003 : 0), toothZ], [0.04, 0, j * -0.035]));
+        }
       }
       // Soft cheek volume gives each child a less generic, more youthful face silhouette.
       const cheek = stdMat(hexShift(ch.skin, 1.05, 0.78), 0.72, 0, { transparent: true, opacity: 0.34 }, 'photoCheek');
