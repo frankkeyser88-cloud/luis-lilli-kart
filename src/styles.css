@@ -514,7 +514,8 @@ button { font: inherit; color: inherit; }
 .touch-player button.held { transform:translateY(3px) scale(.96); filter:brightness(1.35); box-shadow:0 1px 0 rgba(0,0,0,.4); }
 .local-race-labels { position:absolute; z-index:25; left:0; right:0; top:7px; display:flex; justify-content:space-between; pointer-events:none; font:900 clamp(10px,2.1vw,17px) system-ui; text-shadow:0 2px 3px #000; }
 .lr-player { width:50%; padding:4px 9px; color:white; box-sizing:border-box; }
-.lr-player span { display:block; font-size:clamp(9px,1.7vw,13px); opacity:.95; }
+.lr-player span { display:block; margin-top:3px; padding:3px 7px; width:max-content; max-width:100%; border-radius:7px; background:rgba(8,13,32,.62); font-size:clamp(9px,1.55vw,12px); line-height:1.25; opacity:.98; box-sizing:border-box; }
+.lr-two span { margin-left:auto; }
 .lr-one { text-align:left; color:#ff7777; }
 .lr-two { text-align:right; color:#ff9bd1; }
 @media (orientation:portrait) {
