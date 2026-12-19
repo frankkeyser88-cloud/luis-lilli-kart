@@ -14,10 +14,11 @@ export class RaceManager {
    * @param {number} o.laps
    * @param {boolean} o.silent - no bus events (attract mode)
    */
-  constructor({ track, karts, player = null, laps = RACE.laps, silent = false }) {
+  constructor({ track, karts, player = null, players = null, laps = RACE.laps, silent = false }) {
     this.track = track;
     this.karts = karts;
     this.player = player;
+    this.players = (players || (player ? [player] : [])).filter(Boolean);
     this.laps = Math.max(1, laps | 0);
     this.silent = silent;
     this.phase = 'grid';           // 'grid' | 'countdown' | 'racing' | 'done'
@@ -167,9 +168,10 @@ export class RaceManager {
     this._sortPlaces();
     const place = k.place;
     this._emit('race:finish', { kart: k, place, time: k.finishTime });
-    if (k === this.player) {
-      this.playerFinished = true;
-      this.endTimer = 3.8;
+    if (this.players.includes(k)) {
+      this.playerFinished = this.players.every((p) => p.finished);
+      // Give the other local human a short chance to finish before showing results.
+      if (this.endTimer < 0) this.endTimer = 3.8;
       this._setWrongWay(false);
     }
     if (this._finishCount >= this.karts.length && this.endTimer < 0 && !this.ended && this.player) this.endTimer = 1;
