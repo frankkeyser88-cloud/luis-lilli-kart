@@ -186,7 +186,7 @@ export class HUD {
     const r = this.root;
     // top-left: lap + timer + splits
     this.tl = el('div', 'hud-tl', r);
-    this.lapEl = el('div', 'hud-lap', this.tl, '<span class="lbl">LAP</span><span class="val">1</span><span class="of">/3</span>');
+    this.lapEl = el('div', 'hud-lap', this.tl, '<span class="lbl">RUNDE</span><span class="val">1</span><span class="of">/3</span>');
     this.lapVal = this.lapEl.querySelector('.val');
     this.lapOf = this.lapEl.querySelector('.of');
     this.timerEl = el('div', 'hud-timer', this.tl, '0:00.00');
@@ -198,7 +198,7 @@ export class HUD {
     this.itemImg = el('img', 'item-img', this.itemSlot);
     this.itemImg.alt = '';
     this.itemCount = el('div', 'item-count', this.itemSlot);
-    this.itemHint = el('div', 'item-hint', this.itemWrap, 'E / SHIFT');
+    this.itemHint = el('div', 'item-hint', this.itemWrap, 'E / UMSCHALT');
 
     // right side standings
     this.standEl = el('div', 'hud-standings', r);
@@ -223,7 +223,7 @@ export class HUD {
     this.speedCtx = this.speedCanvas.getContext('2d');
     this.speedText = el('div', 'speed-val', this.speedo, '0');
     el('div', 'speed-unit', this.speedo, 'km/h');
-    this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFT');
+    this.driftPill = el('div', 'drift-pill', this.speedo, 'DRIFTEN');
     this.placeEl = el('div', 'hud-place', this.br, '<span class="num">1</span><span class="suf">st</span>');
     this.placeNum = this.placeEl.querySelector('.num');
     this.placeSuf = this.placeEl.querySelector('.suf');
@@ -231,7 +231,7 @@ export class HUD {
     // overlays
     this.countEl = el('div', 'hud-countdown', r);
     this.bannerEl = el('div', 'hud-banner', r);
-    this.wrongEl = el('div', 'hud-wrongway', r, '<div class="ww-arrow"></div><div class="ww-text">WRONG WAY</div>');
+    this.wrongEl = el('div', 'hud-wrongway', r, '<div class="ww-arrow"></div><div class="ww-text">FALSCHE RICHTUNG</div>');
     this.flashEl = el('div', 'hud-flash', uiRoot);
     this.finishEl = el('div', 'hud-finish', r);
     this.lapPop = el('div', 'hud-lappop', r);
@@ -260,8 +260,8 @@ export class HUD {
   _subscribe() {
     const on = (n, f) => this._offs.push(bus.on(n, (d) => { if (this.active) f(d || {}); }));
     on('race:countdown', (d) => this.showCount(String(d.n), 'n' + d.n));
-    on('race:go', () => { this.showCount('GO!', 'go'); clearTimeout(this._cdT); this._cdT = setTimeout(() => this.countEl.classList.remove('show'), 1100); });
-    on('race:finalLap', () => this.banner('FINAL LAP!', 'final'));
+    on('race:go', () => { this.showCount('LOS!', 'go'); clearTimeout(this._cdT); this._cdT = setTimeout(() => this.countEl.classList.remove('show'), 1100); });
+    on('race:finalLap', () => this.banner('LETZTE RUNDE!', 'final'));
     on('race:lap', (d) => {
       if (d.kart && d.kart.isPlayer) {
         restartAnim(this.lapEl, 'pulse');
@@ -273,7 +273,7 @@ export class HUD {
     on('race:finish', (d) => {
       if (d.kart && d.kart.isPlayer) {
         const p = d.place || 1;
-        this.finishEl.innerHTML = `<div class="fin-title">FINISH!</div><div class="fin-place" style="color:${PLACE_COLORS[p - 1] || '#fff'}">${p}<small>${ordinal(p)}</small></div>`;
+        this.finishEl.innerHTML = `<div class="fin-title">ZIEL!</div><div class="fin-place" style="color:${PLACE_COLORS[p - 1] || '#fff'}">${p}<small>${ordinal(p)}</small></div>`;
         restartAnim(this.finishEl, 'show');
         this.wrongEl.classList.remove('show');
       }
@@ -518,7 +518,7 @@ export class HUD {
     if (L.dl !== dl) {
       L.dl = dl;
       this.driftPill.className = 'drift-pill' + (dl >= 0 ? ' show lvl' + dl : '');
-      this.driftPill.textContent = dl >= 3 ? 'ULTRA' : dl === 2 ? 'SUPER' : dl === 1 ? 'MINI' : 'DRIFT';
+      this.driftPill.textContent = dl >= 3 ? 'ULTRA' : dl === 2 ? 'SUPER' : dl === 1 ? 'MINI' : 'DRIFTEN';
     }
 
     // standings
@@ -556,11 +556,11 @@ export class HUD {
       </div>`;
     }).join('');
     const me = results.find((r) => r.isPlayer);
-    const title = me ? (me.place === 1 ? 'VICTORY!' : me.place <= 3 ? 'PODIUM FINISH!' : 'RACE COMPLETE') : 'RESULTS';
+    const title = me ? (me.place === 1 ? 'SIEG!' : me.place <= 3 ? 'AUF DEM TREPPCHEN!' : 'RENNEN BEENDET') : 'ERGEBNISSE';
     R.innerHTML = `
       <div class="res-panel">
         <div class="res-title">${title}</div>
-        <div class="res-sub">${laps || ''} LAP RACE · FINAL STANDINGS</div>
+        <div class="res-sub">${laps || ''} RUNDEN · ENDERGEBNIS</div>
         <div class="res-table">${rows}</div>
         <div class="res-buttons">
           <button class="btn primary" data-act="restart">RACE AGAIN</button>
