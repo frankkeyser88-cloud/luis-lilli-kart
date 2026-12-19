@@ -324,9 +324,9 @@ const sphere = (r = 1, w = 24, h = 16, ...rest) => new THREE.SphereGeometry(r, w
 // Character styles
 // ---------------------------------------------------------------------------------------------
 const STYLE = {
-  blaze:  { hair: 0x6b3b1c, eye: 0x2f6fe0, mustache: 'small', gloves: true },
+  blaze:  { hair: 0xf0d18a, eye: 0x526d83, shortHair: true, gloves: true },
   zippy:  { hair: 0x5a3316, eye: 0x2e9d4a, freckles: true, gloves: true, tuft: true },
-  bella:  { hair: 0xffd54f, eye: 0x2e86de, longHair: true, lashes: true, gloves: true, lips: true, unicorn: true },
+  bella:  { hair: 0xf3d28a, eye: 0x4c83a5, longHair: true, lashes: true, gloves: true, lips: true, unicorn: true },
   toadly: { eye: 0x1b1b24, gloves: true, vest: true },
   rex:    { eye: 0xff8f00, snout: 'dino', gloves: false, tail: true, brows: 'dino' },
   grumbo: { hair: 0x2c1d12, eye: 0x6a1b9a, mustache: 'big', brows: 'grumpy', wide: 1.18, bigNose: true, gloves: true },
@@ -723,6 +723,19 @@ function buildHead(ch, st) {
         const d = dirYP(i * 0.28, 0.62);
         b.add(sphere(1, 10, 8), hm, MQ(d.clone().multiplyScalar(R * 0.96), faceDir(d, i * 0.2), [0.09, 0.07, 0.06]));
       }
+    }
+    if (st.shortHair) {
+      // Luis: soft, tousled short blond hair with a light fringe, based on the supplied photos.
+      b.add(sphere(R * 1.055, 32, 20, 0, TAU, 0, PI * 0.43), hm, M([0, 0.055, -0.015], [0.02, 0, 0], [1.02, 0.78, 1.02]));
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 0.073;
+        const y = 0.245 + (Math.abs(i) * 0.008);
+        b.add(new THREE.CapsuleGeometry(0.035, 0.105, 4, 8), hm,
+          M([x, y, 0.205 - Math.abs(i) * 0.009], [0.18 + Math.abs(i) * 0.035, 0, i * -0.11], [0.82, 1.0, 0.72]));
+      }
+      // A few swept locks give the fringe its natural, slightly uneven silhouette.
+      b.add(new THREE.ConeGeometry(0.045, 0.14, 8), hm, M([-0.13, 0.30, 0.16], [0.18, 0, -0.35]));
+      b.add(new THREE.ConeGeometry(0.04, 0.12, 8), hm, M([0.11, 0.31, 0.17], [0.12, 0, 0.22]));
     }
     if (st.longHair) {
       b.add(sphere(1, 24, 18), hm, M([0, -0.2, -0.16], [0.25, 0, 0], [0.31, 0.36, 0.17]));
