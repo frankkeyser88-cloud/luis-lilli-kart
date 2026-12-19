@@ -791,23 +791,62 @@ function buildHead(ch, st) {
       }
     }
     if (st.shortHair) {
-      // Luis: soft, tousled short blond hair with a light fringe, based on the supplied photos.
-      b.add(sphere(R * 1.055, 32, 20, 0, TAU, 0, PI * 0.43), hm, M([0, 0.055, -0.015], [0.02, 0, 0], [1.02, 0.78, 1.02]));
-      for (let i = -3; i <= 3; i++) {
-        const x = i * 0.073;
-        const y = 0.245 + (Math.abs(i) * 0.008);
-        b.add(new THREE.CapsuleGeometry(0.035, 0.105, 4, 8), hm,
-          M([x, y, 0.205 - Math.abs(i) * 0.009], [0.18 + Math.abs(i) * 0.035, 0, i * -0.11], [0.82, 1.0, 0.72]));
+      // Luis: close-cropped sides, rounded crown and a broken, feathered blond fringe.
+      b.add(sphere(R * 1.055, 40, 26, 0, TAU, 0, PI * 0.43), hm, M([0, 0.055, -0.015], [0.02, 0, 0], [1.02, 0.78, 1.02]));
+      for (let i = -4; i <= 4; i++) {
+        const x = i * 0.055;
+        const y = 0.245 + Math.abs(i) * 0.006;
+        const z = 0.19 - Math.abs(i) * 0.006;
+        const curve = new THREE.CatmullRomCurve3([
+          V3(x * 0.72, 0.34, -0.015),
+          V3(x * 0.9, 0.32, 0.095),
+          V3(x, y + 0.035, z - 0.015),
+          V3(x * 1.06, y - 0.025, z + 0.025),
+        ]);
+        b.add(new THREE.TubeGeometry(curve, 10, 0.022, 7, false), hm);
       }
-      // A few swept locks give the fringe its natural, slightly uneven silhouette.
-      b.add(new THREE.ConeGeometry(0.045, 0.14, 8), hm, M([-0.13, 0.30, 0.16], [0.18, 0, -0.35]));
-      b.add(new THREE.ConeGeometry(0.04, 0.12, 8), hm, M([0.11, 0.31, 0.17], [0.12, 0, 0.22]));
+      // Fine swept strands catch highlights and keep the silhouette irregular.
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 0.055;
+        const strand = new THREE.CatmullRomCurve3([
+          V3(x * 0.7, 0.35, -0.04),
+          V3(x, 0.38, 0.04),
+          V3(x * 1.2, 0.31, 0.14),
+        ]);
+        b.add(new THREE.TubeGeometry(strand, 10, 0.008, 5, false), stdMat(hexShift(st.hair, 1.12, 0.72), 0.62, 0, null, 'hairHighlight'));
+      }
     }
     if (st.longHair) {
-      b.add(sphere(1, 24, 18), hm, M([0, -0.2, -0.16], [0.25, 0, 0], [0.31, 0.36, 0.17]));
-      for (const sx of [-1, 1]) b.add(sphere(1, 16, 12), hm, M([sx * 0.25, -0.18, -0.02], [0, 0, sx * 0.15], [0.09, 0.24, 0.12]));
-      // curled tips
-      b.add(new THREE.TorusGeometry(0.2, 0.06, 10, 24), hm, M([0, -0.48, -0.13], [PI / 2 - 0.3, 0, 0], [1.2, 1, 1]));
+      // Lillie: swept-back crown, soft side locks and long loose hair behind the shoulders.
+      b.add(sphere(1, 32, 22), hm, M([0, -0.2, -0.16], [0.25, 0, 0], [0.33, 0.39, 0.18]));
+      for (const sx of [-1, 1]) {
+        const lock = new THREE.CatmullRomCurve3([
+          V3(sx * 0.22, 0.28, 0.02),
+          V3(sx * 0.31, 0.12, 0.12),
+          V3(sx * 0.34, -0.12, 0.08),
+          V3(sx * 0.3, -0.34, -0.02),
+          V3(sx * 0.24, -0.48, -0.12),
+        ]);
+        b.add(new THREE.TubeGeometry(lock, 22, 0.065, 9, false), hm);
+        const fineLock = new THREE.CatmullRomCurve3([
+          V3(sx * 0.16, 0.29, 0.04),
+          V3(sx * 0.25, 0.08, 0.16),
+          V3(sx * 0.28, -0.18, 0.1),
+          V3(sx * 0.22, -0.43, -0.1),
+        ]);
+        b.add(new THREE.TubeGeometry(fineLock, 20, 0.018, 7, false), stdMat(hexShift(st.hair, 1.12, 0.7), 0.62, 0, null, 'hairHighlight'));
+      }
+      // A soft fringe follows the hairline, with a few separated wisps.
+      for (let i = -3; i <= 3; i++) {
+        const x = i * 0.055;
+        const fringe = new THREE.CatmullRomCurve3([
+          V3(x * 0.8, 0.36, 0.0),
+          V3(x, 0.33, 0.12),
+          V3(x * 1.08, 0.24 + Math.abs(i) * 0.004, 0.19),
+        ]);
+        b.add(new THREE.TubeGeometry(fringe, 12, 0.021, 7, false), hm);
+      }
+      b.add(sphere(1, 24, 16), hm, M([0, -0.2, -0.18], [0.25, 0, 0], [0.28, 0.34, 0.16]));
     }
     if (st.pigtails) {
       for (const sx of [-1, 1]) {
