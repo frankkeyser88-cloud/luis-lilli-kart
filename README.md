@@ -14,7 +14,8 @@ Die technische Basis ist **Turbo Kart Rally** von bridge-mind (Three.js, MIT-Liz
 - Eigene Kamera und Touch-Steuerung pro Spieler.
 - Luis: rotes Sportkart mit Fußball-/Rennsport-Anmutung.
 - Lilli: rosa Einhorn-Kart mit Regenbogen-Details.
-- Drei Runden, Startampel, KI-Gegner, Gegenstände und Zieleinlauf.
+- Drei Runden, gemeinsame Startampel, KI-Gegner, Gegenstände und Zieleinlauf.
+- Getrennte Live-Anzeigen für Runde, Platzierung, Geschwindigkeit und Rennzeit.
 - Später austauschbare Fahrer-Modelle anhand von Fotos, die im Projekt bereitgestellt werden.
 
 ## Lokal starten
@@ -33,7 +34,7 @@ Technische Basis: [bridge-mind/turbo-kart-rally](https://github.com/bridge-mind/
 
 ## Lokaler Zwei-Spieler-Modus
 
-Die aktuelle Entwicklungsfassung startet ein Rennen mit Luis und Lilli als menschlichen Fahrern und sechs KI-Gegnern. Im Querformat wird die Ansicht links/rechts geteilt. Beide Spieler haben eigene Kameras und Touch-Tasten.
+Die aktuelle Entwicklungsfassung startet ein Rennen mit Luis und Lilli als menschlichen Fahrern und sechs KI-Gegnern. Im Querformat wird die Ansicht links/rechts geteilt. Beide Spieler haben eigene Kameras und Touch-Tasten. Eine gemeinsame Startanzeige zählt 3–2–1–LOS herunter; die Statusleisten zeigen Runde, Platz, Geschwindigkeit und Rennzeit.
 
 **Touch:** Links/Rechts zum Lenken, GAS zum Beschleunigen, ■ zum Bremsen, ↗ zum Driften, ★ für Gegenstände und Ⅱ oben mittig zum Pausieren. Die Tasten unterstützen Mehrfinger-Bedienung.
 
