@@ -9,7 +9,13 @@ export class LocalControls {
     this._up = e => { this.keys.delete(e.code); };
     window.addEventListener('keydown', this._down);
     window.addEventListener('keyup', this._up);
-    window.addEventListener('blur', () => this.keys.clear());
+    this._blur = () => {
+      this.keys.clear();
+      this.state = [this.blank(), this.blank()];
+      this.edges = [false, false];
+      if (this.el) this.el.querySelectorAll('.held').forEach((button) => button.classList.remove('held'));
+    };
+    window.addEventListener('blur', this._blur);
     this.el = document.createElement('div');
     this.el.className = 'local-controls';
     this.el.innerHTML = [0,1].map((p) => `
@@ -63,5 +69,5 @@ export class LocalControls {
     return {throttle:throttle?1:0,brake:brake?1:0,steer:(right?1:0)-(left?1:0),drift,item,lookBack:false};
   }
   show(on){this.el.classList.toggle('visible',!!on);}
-  dispose(){window.removeEventListener('keydown',this._down);window.removeEventListener('keyup',this._up);this.el.remove();}
+  dispose(){window.removeEventListener('keydown',this._down);window.removeEventListener('keyup',this._up);window.removeEventListener('blur',this._blur);this.el.remove();}
 }
