@@ -203,7 +203,7 @@ function buildWorld({ mode, characterIndex = 0, difficulty = 'normal', laps = RA
   if (w.player) { gridOrder[3] = w.player; gridOrder[4] = w.player2; }
   for (let i = 0; i < gridOrder.length; i++) if (!gridOrder[i]) gridOrder[i] = rest.shift();
 
-  w.race = new RaceManager({ track: w.track, karts: w.karts, player: w.player, laps, silent: mode !== 'race' });
+  w.race = new RaceManager({ track: w.track, karts: w.karts, player: w.player, players: [w.player, w.player2], laps, silent: mode !== 'race' });
   w.race.placeOnGrid(gridOrder);
 
   const AIClass = (mods.ai && mods.ai.AIDriver) || null;
@@ -370,11 +370,13 @@ bus.on('race:go', () => {
   }
 });
 bus.on('race:finish', (d) => {
-  if (!world || !d || !d.kart || d.kart !== world.player) return;
-  setState('finished');
-  // hand the player's kart to an AI so it keeps cruising during the finish camera
-  const AIClass = mods.ai && mods.ai.AIDriver;
-  world.playerAI = (AIClass && safe('ai.player', () => new AIClass(world.player, world.track, { difficulty: 'easy' }))) || new FallbackAI(world.player, world.track);
+  if (!world || !d || !d.kart || (d.kart !== world.player && d.kart !== world.player2)) return;
+  // Let each local player's camera enter its own finish mode; keep the other racer in control.
+  if (d.kart === world.player) {
+    const AIClass = mods.ai && mods.ai.AIDriver;
+    world.playerAI = (AIClass && safe('ai.player', () => new AIClass(world.player, world.track, { difficulty: 'easy' }))) || new FallbackAI(world.player, world.track);
+  }
+  if (world.player.finished && (!world.player2 || world.player2.finished)) setState('finished');
 });
 bus.on('race:end', (d) => {
   if (!world || world.mode !== 'race') return;
@@ -532,7 +534,7 @@ function frame() {
       if (state !== 'paused') {
         const mode = state === 'intro' ? 'intro' : state === 'countdown' ? 'countdown' : state === 'finished' ? 'finish' : 'race';
         const lookBack = !!(state === 'racing' && playerInput && playerInput.lookBack);
-        safe('camera.update', () => w.chase.update(dt, w.player, { lookBack, mode }));
+        safe('camera.update', () => w.chase.update(dt, w.player, { lookBack, mode: w.player.finished ? 'finish' : mode }));
         if (w.player2) safe('camera2.update', () => w.chase2.update(dt, w.player2, { mode: w.player2.finished ? 'finish' : mode }));
       }
       safe('hud.update', () => hud.update(dt, { player: w.player, karts: w.karts, race: w.race, itemSystem: w.items, track: w.track, time }));
