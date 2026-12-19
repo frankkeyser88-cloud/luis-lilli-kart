@@ -627,11 +627,10 @@ function addEye(b, dir, R, st, opts = {}) {
   const pos = dir.clone().multiplyScalar(R * 0.93);
   const s = opts.scale || 1;
   b.push(MQ(pos, faceDir(dir, opts.roll || 0), s));
-  b.add(sphere(1, 20, 14), MAT.eyeWhite, M([0, 0, 0], [0, 0, 0], [0.078, 0.1, 0.045]));
-  b.add(sphere(1, 16, 12), stdMat(st.eye, 0.25, 0, null, 'iris'), M([0, -0.008, 0.024], [0, 0, 0], [0.056, 0.07, 0.03]));
-  b.add(sphere(1, 12, 10), MAT.pupil, M([0, -0.01, 0.037], [0, 0, 0], [0.03, 0.042, 0.02]));
-  b.add(sphere(0.016, 8, 6), MAT.shine, M([0.018, 0.022, 0.05]));
-  b.add(sphere(0.008, 6, 4), MAT.shine, M([-0.016, -0.03, 0.05]));
+  b.add(sphere(1, 24, 16), MAT.eyeWhite, M([0, 0, 0], [0, 0, 0], [0.067, 0.079, 0.038]));
+  b.add(sphere(1, 20, 14), stdMat(st.eye, 0.25, 0, null, 'iris'), M([0, -0.006, 0.021], [0, 0, 0], [0.047, 0.056, 0.026]));
+  b.add(sphere(1, 16, 12), MAT.pupil, M([0, -0.008, 0.033], [0, 0, 0], [0.025, 0.034, 0.018]));
+  b.add(sphere(0.012, 8, 6), MAT.shine, M([0.014, 0.016, 0.046]));
   if (st.lashes) {
     const side = opts.side || 1;
     for (let i = 0; i < 2; i++) {
@@ -648,8 +647,22 @@ function buildHead(ch, st) {
   const R = K.headR;
   const skin = stdMat(ch.skin, 0.6, 0, { envMapIntensity: 0.35, emissive: hexShift(ch.skin, 0.5, 1.1), emissiveIntensity: 0.18 }, 'skin');
   b.push(M([0, 0.28, 0]));
-  const faceScale = st.photoFace === 'luis' ? [1.08, 0.96, 0.94] : st.photoFace === 'lillie' ? [0.91, 1.12, 0.96] : [1, 1, 1];
-  b.add(sphere(R, 40, 30), skin, M([0, 0, 0], [0, 0, 0], faceScale));
+  const faceScale = st.photoFace === 'luis' ? [1.04, 0.98, 0.94] : st.photoFace === 'lillie' ? [0.96, 1.06, 0.94] : [1, 1, 1];
+  // Sculpted child head: narrower chin, fuller cheeks and a softer forehead,
+  // rather than the round mascot-sphere silhouette used by the original model.
+  const faceGeometry = sphere(R, 56, 40);
+  const fp = faceGeometry.attributes.position;
+  for (let i = 0; i < fp.count; i++) {
+    const x = fp.getX(i) / R, y = fp.getY(i) / R, z = fp.getZ(i) / R;
+    const chin = clamp((y + 0.15) / 0.85, 0, 1);
+    const cheek = Math.exp(-Math.pow((y + 0.18) / 0.34, 2));
+    const jawWidth = st.photoFace === 'luis' ? 0.79 : 0.75;
+    const width = jawWidth + (1 - jawWidth) * chin + 0.045 * cheek;
+    const depth = 0.94 + 0.045 * cheek - 0.025 * Math.max(0, y);
+    fp.setXYZ(i, x * R * width, y * R * (st.photoFace === 'lillie' ? 1.035 : 1), z * R * depth);
+  }
+  faceGeometry.computeVertexNormals();
+  b.add(faceGeometry, skin, M([0, 0, 0], [0, 0, 0], faceScale));
   // neck
   b.add(new THREE.CylinderGeometry(0.1, 0.12, 0.14, 12), skin, M([0, -0.27, 0]));
 
